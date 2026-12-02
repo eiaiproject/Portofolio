@@ -1,146 +1,98 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element -- nav logo needs <img> for static export compatibility */
-
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { Menu, CloseCircle } from "reicon-react";
+import { PROJECTS } from "@/lib/projects";
+import type { NavigationTarget } from "@/lib/book-motion";
 
-type SiteHeaderProps = Readonly<{
-  /** Current book page (number of flipped sheets) — drives the active link. */
-  current?: number;
-  /** Index of the closing contact page ("LET'S SHIP V1." — always the last
-      page the reader lands on). */
-  contactPage?: number;
-  /** Index of the Services + Workflow content — its own page on narrow
-      screens (the colophon, just before contact), otherwise the contact
-      sheet (the final spread shows it on the left). Defaults to contactPage. */
-  colophonPage?: number;
-  /** Called with the target page index and the link id (for the URL hash). */
-  onNavigate?: (page: number, linkId?: string) => void;
-}>;
+const chapters = [
+  { id: "cover", label: "Cover" },
+  { id: "title", label: "Title" },
+  { id: "about", label: "About" },
+  ...PROJECTS.map(p => ({ id: p.slug, label: p.name })),
+  { id: "capabilities", label: "Capabilities" },
+  { id: "process", label: "Process" },
+  { id: "contact", label: "Contact" },
+];
+const links = [
+  { id: "about", label: "About" }, { id: "expend", label: "Work" },
+  { id: "capabilities", label: "Capabilities" }, { id: "process", label: "Process" },
+  { id: "contact", label: "Contact" },
+];
 
-/* Which nav link is active for a given page. The colophon page (mobile)
-   carries the Services + Workflow content, so it highlights Capabilities.
-   On wide screens colophon === contact, so the closing spread highlights
-   Contact. */
-function activeLinkId(
-  current: number,
-  contactPage: number,
-  colophon: number
-): string | null {
-  if (current === 0 || current === 1) return null;
-  if (current === 2) return "about";
-  if (current === contactPage) return "contact";
-  if (current === colophon) return "capabilities";
-  return "work";
-}
-
-export default function SiteHeader({
-  current = 0,
-  contactPage = 7,
-  colophonPage,
-  onNavigate,
-}: SiteHeaderProps) {
-  const colophon = colophonPage ?? contactPage;
+export default function SiteHeader({ active, busy, onNavigate }: Readonly<{
+  active: NavigationTarget; busy: boolean;
+  onNavigate: (target: NavigationTarget) => boolean;
+}>) {
   const [open, setOpen] = useState(false);
-  const scrollPos = useRef(0);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const previousFocus = useRef<HTMLElement | null>(null);
 
-  /* Mobile nav: iOS-safe body scroll lock. */
-  useEffect(() => {
-    if (typeof document === "undefined") return;
-    const body = document.body;
-    if (open) {
-      scrollPos.current = window.scrollY;
-      body.style.top = `-${scrollPos.current}px`;
-      body.classList.add("nav-open");
-    } else {
-      body.classList.remove("nav-open");
-      body.style.top = "";
-      window.scrollTo(0, scrollPos.current);
+  const close = (restore = true) => {
+    setOpen(false);
+    if (restore) {
+      const previous = previousFocus.current;
+      (previous?.isConnected && !previous.matches(":disabled") ? previous : toggle.current)?.focus({ preventScroll: true });
     }
-    return () => {
-      body.classList.remove("nav-open");
-      body.style.top = "";
-      if (scrollPos.current > 0) {
-        window.scrollTo(0, scrollPos.current);
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    const esc = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setOpen(false);
+        (previousFocus.current?.isConnected ? previousFocus.current : toggle.current)?.focus({ preventScroll: true });
       }
+    };
+    const click = (e: globalThis.PointerEvent) => {
+      if (e.target instanceof Node && !panel.current?.contains(e.target) && !toggle.current?.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener("keydown", esc);
+    document.addEventListener("pointerdown", click);
+    return () => {
+      document.removeEventListener("keydown", esc);
+      document.removeEventListener("pointerdown", click);
     };
   }, [open]);
 
-  /* Close mobile nav on resize past breakpoint. */
-  useEffect(() => {
-    const onResize = () => {
-      if (window.innerWidth >= 768) setOpen(false);
-    };
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
-
-  const links = [
-    { id: "about", label: "About", page: 2 },
-    { id: "work", label: "Work", page: 3 },
-    { id: "capabilities", label: "Capabilities", page: colophon },
-    { id: "process", label: "Process", page: colophon },
-    { id: "contact", label: "Contact", page: contactPage },
-  ] as const;
-
-  const activeId = activeLinkId(current, contactPage, colophon);
-
-  const go = (page: number, linkId?: string) => (e: MouseEvent) => {
+  const go = (id: string) => (e: MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
-    setOpen(false);
-    onNavigate?.(page, linkId);
+    if (onNavigate(id)) close(false);
   };
+  const activeLink = PROJECTS.some(p => p.slug === active) ? "expend" : active;
 
   return (
     <header className="site-header">
-      <a href="#book-main" className="skip-link">
-        Skip to main content
-      </a>
-      <nav
-        className="site-nav"
-        aria-label="Primary navigation"
-        data-open={open ? "true" : "false"}
-      >
-        <a href="#book-main" className="nav-brand" onClick={go(0)}>
-          <img src="/AI-favicon.svg" alt="" className="nav-logo" aria-hidden="true" />{" "}
-          Monograph
+      <a href="#book-main" className="skip-link">Skip to main content</a>
+      <nav className="site-nav" aria-label="Primary navigation" data-open={open}>
+        <a href="#cover" className="nav-brand" onClick={go("cover")}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/AI-favicon.svg" alt="" className="nav-logo" aria-hidden="true" /> Monograph
         </a>
-        <button
-          type="button"
-          className="nav-toggle"
-          aria-expanded={open}
-          aria-controls="primary-menu"
-          aria-label={open ? "Close menu" : "Open menu"}
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? (
-            <CloseCircle size={24} weight="Outline" color="var(--ink)" />
-          ) : (
-            <Menu size={24} weight="Outline" color="var(--ink)" />
-          )}
-        </button>
-        <ul id="primary-menu" className="nav-links">
-          {/* Valid list structure: direct children of a ul are always li.
-              The wrapper li collapses on mobile (grid-rows gutter); the
-              inner list carries the actual links. */}
-          <li className="nav-links-list">
-            <ul className="nav-links-items">
-              {links.map(({ id, label, page }) => (
-                <li key={id}>
-                  <a
-                    href={`#${id}`}
-                    className={activeId === id ? "nav-active" : undefined}
-                    aria-current={activeId === id ? "page" : undefined}
-                    onClick={go(page, id)}
-                  >
-                    {label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </li>
+        <ul className="nav-links desktop-nav">
+          {links.map(({ id, label }) => <li key={id}><a href={"#" + id}
+            className={activeLink === id ? "nav-active" : undefined}
+            aria-current={activeLink === id ? "page" : undefined}
+            aria-disabled={busy || undefined} onClick={go(id)}>{label}</a></li>)}
         </ul>
+        <button ref={toggle} id="contents-toggle" type="button" className="nav-toggle contents-toggle"
+          aria-expanded={open} aria-controls="primary-menu" aria-label={open ? "Close menu" : "Open contents menu"}
+          onClick={() => {
+            if (open) close();
+            else { previousFocus.current = document.activeElement as HTMLElement; setOpen(true); }
+          }}>{open ? "Close ×" : "Contents ☰"}</button>
+        <div ref={panel} id="primary-menu" className="contents-panel" inert={!open} aria-hidden={!open}>
+          <p className="contents-heading">Contents.</p>
+          <ul>
+            {chapters.map(({ id, label }, i) => <li key={id}><a href={"#" + id}
+              aria-current={active === id ? "page" : undefined}
+              aria-disabled={busy || undefined} onClick={go(id)}>
+              <span>{label}</span><span aria-hidden="true">{String(i).padStart(2, "0")}</span>
+            </a></li>)}
+          </ul>
+        </div>
       </nav>
     </header>
   );

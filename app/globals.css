@@ -327,8 +327,7 @@ body::before {
   .site-nav .nav-links {
     order: 3;
     flex-basis: 100%;
-    /* #5: animate the gutter with grid rows (transform-free) instead of a
-       layout property (max-height) — no layout thrash on open/close. */
+    /* Legacy disclosure layout; grid tracks require layout calculation. */
     display: grid;
     grid-template-rows: 0fr;
     transition: grid-template-rows 0.25s ease;
@@ -504,7 +503,7 @@ main {
   height: 5px;
   border-radius: 50%;
   background: var(--ink);
-  animation: dot-pulse 3s ease-in-out infinite;
+  animation: none;
 }
 
 @keyframes dot-pulse {
@@ -989,18 +988,19 @@ main {
 /* Long jumps (nav links): snap every sheet straight to the target with one
    short controlled fade — never flip all sheets in between. Only transform
    is involved; the fade is opacity-only. */
+.book-fast,
 .book-fast .sheet,
 .book-fast .book {
   transition: none;
 }
 
 .book-fast {
-  animation: book-fast-fade 0.4s ease both;
+  animation: book-fast-fade var(--flip-ms) var(--ease-standard) both;
 }
 
 @keyframes book-fast-fade {
   from {
-    opacity: 0.35;
+    opacity: 0.65;
   }
   to {
     opacity: 1;
@@ -1087,6 +1087,7 @@ main {
 }
 
 /* No transitions until one frame after mount (deep-linked state paints flat). */
+.book-wrap[data-ready="false"],
 .book-wrap[data-ready="false"] .sheet,
 .book-wrap[data-ready="false"] .book {
   transition: none;
@@ -2036,73 +2037,138 @@ button:focus:not(:focus-visible) {
   }
 }
 
-/* Reduced motion. Kept last so every override below wins at equal
-   specificity. */
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+/* Monograph V2 — fluid spread, pocket reader, shared motion transaction. */
+:root {
+  --ease-standard: cubic-bezier(.2, 0, 0, 1);
+  --ease-paper: cubic-bezier(.4, .05, .25, 1);
+  --ease-cover: cubic-bezier(.55, .06, .22, 1);
+  --flip-ms: 600ms;
+  --book-gutter: 24px;
+}
+@media screen {
+  .book-page { min-width: 0; padding: 12px var(--book-gutter) calc(12px + env(safe-area-inset-bottom)); }
+  .book-3d { width: 100%; min-width: 0; }
+  .book-wrap { margin-inline: auto; }
+  .book-scene { height: var(--reader-height); aspect-ratio: auto; }
+  .book-controls { margin-top: 12px; display: grid; grid-template-columns: 1fr minmax(0, 2fr) 1fr; gap: 8px; }
+  .book-controls > .btn:first-child { justify-self: start; }
+  .book-controls > .btn:last-child { justify-self: end; }
+  .book-position { min-height: 44px; background: none; color: var(--ink); border: 0; cursor: pointer; display: grid; justify-items: center; align-content: center; gap: 2px; min-width: 0; }
+  .book-current-name { text-transform: uppercase; font: 700 11px var(--font-mono); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .book-position:disabled { opacity: .5; }
+  .book-indicator { font-size: 11px; }
+  .book-scene, .sheet { touch-action: pan-y pinch-zoom; }
+  .sheet { cursor: default; }
+  .sheet-cover, .sheet-current { cursor: default; }
+  .sheet-dragging { transition: none !important; will-change: transform; }
+  .sheet-flipping .sheet-back { visibility: visible; }
+  .sheet-flipping .sheet-back::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3;
+    background: linear-gradient(to left, rgb(17 17 17 / .28), transparent 65%);
+    animation: back-shade var(--flip-ms) var(--flip-ease) both;
   }
-
-  /* `:root *` lifts the universal reset above the single-class transitions
-     used across the interface. Motion drops to one frame rather than zero,
-     so state changes still paint. */
-  :root *,
-  :root *::before,
-  :root *::after {
-    animation-duration: 0.01ms;
-    animation-iteration-count: 1;
-    transition-duration: 0.01ms;
+  .sheet-front::before, .sheet-front::after { z-index: 3; }
+  .sheet-flipping .sheet-front::after { background: linear-gradient(to right, rgb(17 17 17 / .45), transparent 65%); }
+  .sheet-current .page-content { scrollbar-width: thin; }
+  .sheet-current .status-active { animation: dot-pulse 2s ease-in-out 2; }
+  .cover-open-button {
+    position: absolute; z-index: 4; bottom: 1rem; left: 50%; transform: translateX(-50%);
+    min-height: 44px; padding: 8px 14px; background: transparent; color: var(--bg);
+    border: 1px solid rgb(244 241 234 / .55); font: 11px var(--font-mono); text-transform: uppercase;
+    letter-spacing: .12em; white-space: nowrap; cursor: pointer;
   }
-
-  /* Two-class rules that would otherwise keep their full timing. */
-  .site-nav .nav-links,
-  .site-nav .nav-links a,
-  .project-link:hover svg {
-    transition: none;
+  .cover-open-button:hover, .cover-open-button:focus-visible { background: var(--bg); color: var(--ink); outline: 2px solid var(--bg); outline-offset: 3px; }
+  .cover-open-button:active { opacity: .75; }
+  .cover-label, .cover-sub, .cover-hint, .folio { font-size: 11px; }
+  .folio { pointer-events: none; }
+  .book-project .project-tools, .book-colophon .step-detail { font-size: .75rem; }
+  .book-project .dropcap, .book-frontmatter .manifesto-body p { font-size: 1rem; line-height: 1.65; }
+  .book-colophon .process-step p, .book-colophon .capability-card .cap-desc { font-size: .875rem; line-height: 1.55; }
+  .book-lede { font-size: .7rem; }
+  .project-status, .project-subtitle { font-size: .75rem; }
+  .project-link { min-height: 44px; display: inline-flex; align-items: center; }
+  .page-content { padding: clamp(1.25rem, 3vw, 3rem); }
+  .book-project .page-content > *, .book-frontmatter .page-content > * { max-width: 68ch; margin-inline: auto; }
+  .contact-copy { max-width: 32ch; font-size: 1rem; line-height: 1.6; margin: 1rem 0; }
+  .contact-actions { display: flex; flex-direction: column; align-items: center; }
+  .copy-email { min-height: 44px; border: 0; background: transparent; color: var(--bg); text-decoration: underline; font: .75rem var(--font-mono); cursor: pointer; }
+  .copy-email:focus-visible { outline-color: var(--bg); }
+  .contact-feedback { font-size: .75rem; min-height: 1.25em; overflow-wrap: anywhere; }
+  .contents-toggle { display: inline-flex; width: auto; min-height: 44px; padding: 0 8px; font: 11px var(--font-mono); color: var(--ink); }
+  .site-nav .desktop-nav { margin-left: auto; }
+  .contents-panel {
+    position: absolute; top: 100%; right: var(--book-gutter); width: min(360px, calc(100vw - 2 * var(--book-gutter)));
+    max-height: calc(100dvh - var(--nav-height) - env(safe-area-inset-top) - 12px); overflow: auto;
+    padding: 16px 20px; background: var(--bg); border: 1px solid var(--border-strong);
+    opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(-8px);
+    transition: opacity 180ms var(--ease-standard), transform 240ms var(--ease-standard), visibility 240ms;
   }
-
-  .project-link:hover svg {
-    transform: none;
+  .site-nav[data-open="true"] .contents-panel { opacity: 1; visibility: visible; pointer-events: auto; transform: none; }
+  .contents-heading { font: 800 1.75rem var(--font-display); margin-bottom: 8px; }
+  .contents-panel ul { list-style: none; }
+  .contents-panel a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 6px 8px; border-bottom: 1px solid var(--border); text-decoration: none; color: var(--ink); font: 1rem var(--font-display); }
+  .contents-panel a span:last-child { font: 11px var(--font-mono); }
+  .contents-panel a[aria-current="page"], .contents-panel a:hover { background: var(--plate-bg); }
+  .book-controls .btn { padding-inline: clamp(8px, 2vw, 24px); }
+}
+@keyframes back-shade {
+  0%, 30%, 100% { opacity: 0; }
+  65% { opacity: .75; }
+}
+@media screen and (min-width: 1024px) {
+  :root {
+    --book-w: calc((100% - 2 * var(--book-gutter)) / 2);
+    --reader-height: max(300px, calc(100vh - 148px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+    --reader-height: max(300px, calc(100dvh - 148px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
   }
-
-  /* Book: no 3D rotation — flat pages swap with a 0.3s opacity crossfade. */
-  .book-wrap,
-  .book-wrap.book-open,
-  .book,
-  .book-wrap:not(.book-open) .book:hover,
-  .sheet {
-    transform: none;
+  /* The stage is already inside the page gutter. One sheet is half the stage;
+     its open translation puts the spine at the viewport center. */
+  .book-wrap { width: 50%; }
+  .book-scene { width: 100%; }
+  .book-wrap.book-open { transform: translateX(50%); }
+  .book-wrap:not(.book-open) .book:hover { transform: rotateY(-3deg); }
+  .plate { align-items: center; justify-content: center; }
+  .plate-frame { flex: 0 1 auto; aspect-ratio: auto; width: min(100%, 520px); height: calc(100% - 2rem); min-height: 0; }
+  .plate-frame img { object-fit: contain; }
+  .book-colophon .capabilities-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .book-colophon .process-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media screen and (max-width: 1023px) {
+  :root {
+    --book-gutter: 8px;
+    --reader-height: max(300px, calc(100vh - 140px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+    --reader-height: max(300px, calc(100dvh - 140px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
   }
-
-  .book-wrap,
-  .book,
-  .sheet {
-    transition: none;
-  }
-
-  .sheet {
-    transition: opacity 0.3s ease;
-  }
-
-  .sheet:not(.sheet-current) {
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .sheet-current {
-    opacity: 1;
-    z-index: 30;
-  }
-
-  .sheet-flipping .sheet-front::after,
-  .sheet-revealed .sheet-front::before {
-    animation: none;
-    opacity: 0;
-  }
-
-  .site-nav {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
+  .book-page { padding: 6px var(--book-gutter) calc(6px + env(safe-area-inset-bottom)); justify-content: flex-start; }
+  .book-wrap, .book-scene { width: 100%; }
+  .book-3d { overflow: clip; }
+  .book-wrap { max-width: 680px; }
+  .book-wrap .book-shadow { display: none; }
+  .book-controls { margin: 6px auto 0; max-width: 680px; border-top: 1px solid var(--border); padding-top: 4px; }
+  .page-content { padding: 18px 20px 30px; }
+  .project-mobile-shot { height: clamp(120px, 24dvh, 210px); margin: 12px auto 16px; }
+  .project-mobile-shot img { object-fit: contain; }
+  .site-nav .desktop-nav { display: none; }
+  .contents-panel { left: var(--book-gutter); right: var(--book-gutter); width: auto; }
+  .sheet-flipped:not(.sheet-flipping):not(.sheet-dragging) .sheet-back { visibility: hidden; }
+}
+@media screen and (max-height: 520px) {
+  .book-scene { height: max(420px, var(--reader-height)); }
+  .book-page { justify-content: flex-start; }
+}
+@media screen and (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .book, .book-wrap:not(.book-open) .book:hover, .sheet { transform: none; }
+  .sheet { opacity: 0; pointer-events: none; }
+  .sheet-current { opacity: 1; pointer-events: auto; }
+  .sheet-back { visibility: hidden; }
+  .sheet-current .sheet-front { transform: none; }
+  .sheet-spread-back { opacity: 1; pointer-events: auto; transform: translateX(-100%); }
+  .sheet-spread-back .sheet-front { visibility: hidden; }
+  .sheet-spread-back .sheet-back { transform: none; visibility: visible; }
+}
+@media print {
+  .cover-open-button, .copy-email, .contact-feedback { display: none; }
 }

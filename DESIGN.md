@@ -274,3 +274,14 @@ Reading this as: printed-monograph portfolio in interactive book form for founde
 - Desktop control breathing room: the Prev/Next cluster carries its own top margin on wide screens so it clears the book shadow; horizontal rhythm unchanged.
 - Full-screen book: from 1024px up the spread is sized to the viewport height under the header and above the control rail (page 3:4 makes the spread 3:2), because a 460px-wide book read as a small card floating in cream rather than a page you sit down with.
 - Mobile reach: phones read edge to edge and the page follows the device's reading area, with 3:4 as its minimum shape (tall phones spend the extra height on the page; tablets stay 3:4 for measure); the height budget matches the real chrome plus 8px of slack, so the controls stay above the fold, and horizontal swipes turn pages so the thumb never has to find the rail.
+
+
+## Monograph V2 — fluid reader (supersedes older geometry and timing)
+
+- Desktop: two fluid pages fill the available width; the closed cover occupies one centered sheet. Spread centering and hinge rotation use one transaction duration. Portrait plates are contained, not cropped. Reading measure remains constrained.
+- Mobile/tablet: one near-edge-to-edge page (tablet max 680px), chapter title and position controls, a contents disclosure, natural vertical reading within each page and horizontal touch turns. Short viewports can scroll the document.
+- Motion: 850ms desktop cover opening, 700ms closing, 600ms desktop paper; 600ms mobile cover, 500ms paper; 260ms direct jump. Reduced motion is an instant flat layout retaining both visible desktop faces and all content.
+- Navigation: stable semantic targets, per-project hashes, history restoration, explicit section focus for Capabilities and Process. No independent focus timeout. One completion fallback per transition.
+- Status: shipped static; active development receives a limited pulse while current. No extra animation libraries.
+- Accessibility: real cover button, contents disclosure is inert when closed, Escape, visible controls and focus after settlement. Native scrolling and pinch zoom remain available.
+- Validation: visual baseline refresh, real-device Safari and motion traces are required before merge. Existing brand plates remain owner-supplied assets; no fabricated product screenshots.

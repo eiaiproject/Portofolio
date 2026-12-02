@@ -15,7 +15,7 @@ export default function CoverFront() {
       <p className="cover-tagline">
         &ldquo;I turn rough ideas into simple working web products.&rdquo;
       </p>
-      <p className="cover-hint">Open the Book</p>
+
     </div>
   );
 }
