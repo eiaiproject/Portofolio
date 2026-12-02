@@ -285,3 +285,8 @@ Reading this as: printed-monograph portfolio in interactive book form for founde
 - Status: shipped static; active development receives a limited pulse while current. No extra animation libraries.
 - Accessibility: real cover button, contents disclosure is inert when closed, Escape, visible controls and focus after settlement. Native scrolling and pinch zoom remain available.
 - Validation: visual baseline refresh, real-device Safari and motion traces are required before merge. Existing brand plates remain owner-supplied assets; no fabricated product screenshots.
+
+
+## Editorial content update
+
+The reader presents short, clearly labeled case-study sections instead of a dense technical paragraph. Feature labels and technical details are written in sentence case for legibility. Project pages may scroll vertically, and the existing reading mode provides a natural-scroll alternative. Preserve the motion system, brand palette, page identities, and existing deep links. Review copy changes at both desktop and narrow mobile widths before accepting new screenshot baselines.

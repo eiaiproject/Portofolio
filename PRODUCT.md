@@ -33,3 +33,12 @@ Honest, fast learner, curious. The voice is someone who doesn't pretend to be se
 ## Accessibility & Inclusion
 
 Existing foundations: skip links, ARIA labels, focus-visible states, keyboard navigation, reduced-motion support, high-contrast mode. Continue building on these; no specific WCAG target beyond what's already in place.
+
+
+## Editorial standards
+
+Write in professional, natural English for potential collaborators and nontechnical readers. Explain the user and problem before the technology. Keep descriptions concrete and distinguish available features, development status, and limitations. Avoid unsupported claims about adoption, revenue, security, performance, or maturity. Preserve the builder's background and responsibility for AI-assisted work without overstating credentials.
+
+Project chapters use a consistent structure: product name and purpose, problem, solution, key features, design consideration, technology, and a specific action. Verify factual details against the corresponding product repository when updating copy. Keep technical terms in supporting details; explain terms in plain English when needed.
+
+Navigation should use familiar labels (Projects, Services, How We Work) while preserving existing chapter hashes. Monograph, Contents, and Open the Book retain the editorial identity. Keep the README useful for both prospective collaborators and developers.

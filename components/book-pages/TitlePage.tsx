@@ -1,35 +1,23 @@
-/**
- * Sheet 1 front — the printed title page (cream paper).
- * Mirrors the brand mockup: Playfair names, italic subtitle, mono label,
- * tagline with arrow, and the vertical "A MONOGRAPH" spine note near the
- * right margin. Title pages traditionally carry no folio.
- */
+/** The printed title page introduces the selected work without repeating the cover. */
 export default function TitlePage() {
   return (
     <div className="title-page">
       <div className="title-page-body">
-        <h2
-          id="book-heading-title"
-          className="title-page-name"
-          tabIndex={-1}
-        >
-          <span>ANGGIE</span>
-          <span>IRAWAN</span>
+        <p className="title-page-est">SELECTED WORK · 2026</p>
+        <h2 id="book-heading-title" className="title-page-name" tabIndex={-1}>
+          <span>Built with</span>
+          <span>purpose.</span>
         </h2>
-        <p className="title-page-sub">AI-Assisted Product Builder</p>
-        <p className="title-page-est">PORTFOLIO EST. 2026</p>
         <p className="title-page-tagline">
-          Rough ideas{" "}
-          <span className="title-arrow" aria-hidden="true">
-            &rarr;
-          </span>{" "}
-          Simple working web products
+          A collection of web products designed around real needs, practical
+          solutions, and lessons learned along the way.
+        </p>
+        <p className="title-page-sub">
+          Four products. Different challenges. One practical approach.
         </p>
       </div>
       <span className="title-page-rule" aria-hidden="true" />
-      <p className="title-page-brand" aria-hidden="true">
-        A Monograph
-      </p>
+      <p className="title-page-brand" aria-hidden="true">A Monograph</p>
     </div>
   );
 }

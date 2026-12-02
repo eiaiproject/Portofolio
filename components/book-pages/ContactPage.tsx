@@ -9,13 +9,13 @@ export default function ContactPage({ folio }: Readonly<{ folio: string }>) {
   return (
     <div className="contact-page">
       <span className="contact-frame" aria-hidden="true" />
-      <h2 id="book-heading-contact" className="contact-title" tabIndex={-1}>LET&rsquo;S SHIP V1.</h2>
-      <p className="contact-copy">Have a rough idea? Tell me what you want to build. We&apos;ll start with one useful version.</p>
+      <h2 id="book-heading-contact" className="contact-title" tabIndex={-1}>Let&rsquo;s build something useful.</h2>
+      <p className="contact-copy">Have an idea, a business challenge, or a process you want to simplify? Tell me what you have in mind.</p>
       <div className="contact-actions">
-        <a className="btn" href={"mailto:" + email + "?subject=Project%20Inquiry"}>Reach Me <ArrowRight size={16} weight="Outline" /></a>
+        <a className="btn" href={"mailto:" + email + "?subject=Project%20Inquiry"}>Start a conversation <ArrowRight size={16} weight="Outline" /></a>
         <button type="button" className="copy-email" onClick={async () => {
           try { await navigator.clipboard.writeText(email); setFeedback("Email copied."); }
-          catch { setFeedback(email); }
+          catch { setFeedback("Copy unavailable. Email: " + email); }
         }}>Copy email address</button>
         <output className="contact-feedback">{feedback}</output>
       </div>

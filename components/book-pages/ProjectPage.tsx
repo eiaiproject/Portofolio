@@ -5,10 +5,8 @@ import type { Project } from "@/lib/projects";
 
 /**
  * Project page (recto — the right page of the spread).
- * Carries ALL project copy in a compact layout that fits without scrolling.
- * The project plate (portrait brand card) is the left page of the spread —
- * shown beside it on wide screens; on narrow screens the book stays centered
- * (recto only), so the page carries a small screenshot of its own.
+ * Presents the problem, solution, key features, and design consideration.
+ * The brand plate is shown on the facing page on desktop and inline on mobile.
  */
 export default function ProjectPage({
   project,
@@ -21,7 +19,7 @@ export default function ProjectPage({
     <div className="book-project">
       <div className="page-content">
         <span className="project-status">
-          <span className={"project-status-dot" + (project.status === "Active Development" ? " status-active" : "")} aria-hidden="true" />{" "}
+          <span className={"project-status-dot" + ((project.status === "In development" || project.status === "Early development") ? " status-active" : "")} aria-hidden="true" />{" "}
           {project.status}
         </span>
         <h2
@@ -61,22 +59,30 @@ export default function ProjectPage({
             [ {project.name} Brand Card ]
           </span>
         </div>
-        <p className="dropcap">{project.description}</p>
-        <div className="project-highlights">
-          {project.highlights.map((h) => (
-            <span key={h} className="project-highlight">
-              {h}
-            </span>
-          ))}
+        <div className="project-copy">
+          <h3 className="project-section-title">The problem</h3>
+          <p>{project.problem}</p>
+          <h3 className="project-section-title">The solution</h3>
+          <p>{project.description}</p>
+          <h3 className="project-section-title">Key features</h3>
+          <ul className="project-highlights">
+            {project.highlights.map((feature) => (
+              <li key={feature} className="project-highlight">{feature}</li>
+            ))}
+          </ul>
+          <div className="project-lesson">
+            <h3 className="project-section-title">Design consideration</h3>
+            <p>{project.lesson}</p>
+          </div>
+          <h3 className="project-section-title">Built with</h3>
+          <p className="project-tools">{project.tools}</p>
         </div>
-        <div className="project-lesson">{project.lesson}</div>
-        <p className="project-tools">{project.tools}</p>
         <a
           href={project.link}
           target="_blank"
           rel="noopener noreferrer"
           className="project-link"
-          aria-label={`View ${project.name} ${project.linkLabel === "View Current Build" ? "current build" : "live app"}, opens in a new tab`}
+          aria-label={`${project.linkLabel}${project.slug === "ledjer" ? " of Ledjer" : ""}, opens in a new tab`}
         >
           {project.linkLabel} <ArrowUpRight size={16} weight="Outline" />
         </a>

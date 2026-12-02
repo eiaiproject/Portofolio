@@ -2257,3 +2257,42 @@ button:focus:not(:focus-visible) {
   .book-wrap[data-reading="true"] :is(h1,h2,h3) { scroll-margin-top: calc(var(--nav-height) + 16px); }
   .book-wrap[data-reading="true"] .status-active { animation: none; }
 }
+
+
+/* Editorial case studies: readable prose first, supporting details second.
+   The book geometry and motion remain unchanged. */
+.book-project .project-copy {
+  color: var(--ink-muted);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.book-project .project-section-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.3;
+  margin: 1rem 0 .35rem;
+}
+.book-project .project-copy > p { margin: 0 0 .7rem; }
+.book-project .project-highlights { list-style: none; padding: 0; margin: .5rem 0 1rem; }
+.book-project .project-highlight {
+  font-size: .75rem;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.book-project .project-lesson { margin: 1rem 0; padding: .75rem 1rem; font-size: .9rem; line-height: 1.55; }
+.book-project .project-lesson .project-section-title { margin-top: 0; font-style: normal; }
+.book-project .project-copy .project-tools {
+  font-size: .8rem;
+  text-transform: none;
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+.title-page-body .title-page-tagline { max-width: 32ch; line-height: 1.55; }
+.title-page-body .title-page-sub { max-width: 32ch; line-height: 1.5; }
+.contact-title { max-width: 14ch; line-height: 1.1; text-wrap: balance; }
+.contact-actions .btn { white-space: normal; text-align: center; }
+@media screen and (max-width: 1023px) {
+  .book-project .project-copy { font-size: .95rem; }
+}
