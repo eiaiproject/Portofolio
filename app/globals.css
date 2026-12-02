@@ -29,7 +29,13 @@
   /* Book geometry */
   --book-w: min(88vw, 420px);
   --flip-ease: cubic-bezier(0.645, 0.045, 0.355, 1);
-  --flip-ms: 1100ms;
+
+  /* Monograph V2 motion: fluid spread, pocket reader, shared transaction. */
+  --flip-ms: 600ms;
+  --ease-standard: cubic-bezier(.2, 0, 0, 1);
+  --ease-paper: cubic-bezier(.4, .05, .25, 1);
+  --ease-cover: cubic-bezier(.55, .06, .22, 1);
+  --book-gutter: 24px;
 }
 
 /* Mobile-first: size the book from the available height (nav + page chrome +
@@ -327,8 +333,7 @@ body::before {
   .site-nav .nav-links {
     order: 3;
     flex-basis: 100%;
-    /* #5: animate the gutter with grid rows (transform-free) instead of a
-       layout property (max-height) — no layout thrash on open/close. */
+    /* Legacy disclosure layout; grid tracks require layout calculation. */
     display: grid;
     grid-template-rows: 0fr;
     transition: grid-template-rows 0.25s ease;
@@ -504,7 +509,7 @@ main {
   height: 5px;
   border-radius: 50%;
   background: var(--ink);
-  animation: dot-pulse 3s ease-in-out infinite;
+  animation: none;
 }
 
 @keyframes dot-pulse {
@@ -608,8 +613,10 @@ main {
   min-height: 44px;
 }
 
-.project-link svg {
-  transition: transform 0.2s ease;
+@media (prefers-reduced-motion: no-preference) {
+  .project-link svg {
+    transition: transform 0.2s ease;
+  }
 }
 
 .project-link:hover svg {
@@ -989,18 +996,19 @@ main {
 /* Long jumps (nav links): snap every sheet straight to the target with one
    short controlled fade — never flip all sheets in between. Only transform
    is involved; the fade is opacity-only. */
+.book-fast,
 .book-fast .sheet,
 .book-fast .book {
   transition: none;
 }
 
 .book-fast {
-  animation: book-fast-fade 0.4s ease both;
+  animation: book-fast-fade var(--flip-ms) var(--ease-standard) both;
 }
 
 @keyframes book-fast-fade {
   from {
-    opacity: 0.35;
+    opacity: 0.65;
   }
   to {
     opacity: 1;
@@ -1087,6 +1095,7 @@ main {
 }
 
 /* No transitions until one frame after mount (deep-linked state paints flat). */
+.book-wrap[data-ready="false"],
 .book-wrap[data-ready="false"] .sheet,
 .book-wrap[data-ready="false"] .book {
   transition: none;
@@ -2036,73 +2045,215 @@ button:focus:not(:focus-visible) {
   }
 }
 
-/* Reduced motion. Kept last so every override below wins at equal
-   specificity. */
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+/* Monograph V2 — fluid spread, pocket reader, shared motion transaction. */
+@media screen {
+  .book-page { min-width: 0; padding: 12px var(--book-gutter) calc(12px + env(safe-area-inset-bottom)); }
+  .book-3d { width: 100%; min-width: 0; }
+  .book-wrap { margin-inline: auto; }
+  .book-scene { height: var(--reader-height); aspect-ratio: auto; }
+  .book-controls { margin-top: 12px; display: grid; grid-template-columns: 1fr minmax(0, 2fr) 1fr; gap: 8px; }
+  .book-controls > .btn:first-child { justify-self: start; }
+  .book-controls > .btn:last-child { justify-self: end; }
+  .book-position { min-height: 44px; background: none; color: var(--ink); border: 0; cursor: pointer; display: grid; justify-items: center; align-content: center; gap: 2px; min-width: 0; }
+  .book-current-name { text-transform: uppercase; font: 700 11px var(--font-mono); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .book-position:disabled { opacity: .5; }
+  .book-indicator { font-size: 11px; }
+  .book-scene, .sheet { touch-action: pan-y pinch-zoom; }
+  .sheet { cursor: default; }
+  .sheet-cover, .sheet-current { cursor: default; }
+  .sheet-dragging { transition: none !important; will-change: transform; }
+  .sheet-flipping .sheet-back { visibility: visible; }
+  .sheet-flipping .sheet-back::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3;
+    background: linear-gradient(to left, rgb(17 17 17 / .28), transparent 65%);
+    animation: back-shade var(--flip-ms) var(--flip-ease) both;
+  }
+  .sheet-front::before, .sheet-front::after { z-index: 3; }
+  .sheet-flipping .sheet-front::after { background: linear-gradient(to right, rgb(17 17 17 / .45), transparent 65%); }
+  .sheet-current .page-content { scrollbar-width: thin; }
+  .sheet-current .status-active { animation: dot-pulse 2s ease-in-out 2; }
+  .cover-open-button {
+    position: absolute; z-index: 4; bottom: 1rem; left: 50%; transform: translateX(-50%);
+    min-height: 44px; padding: 8px 14px; background: transparent; color: var(--bg);
+    border: 1px solid rgb(244 241 234 / .55); font: 11px var(--font-mono); text-transform: uppercase;
+    letter-spacing: .12em; white-space: nowrap; cursor: pointer;
+  }
+  .cover-open-button:hover, .cover-open-button:focus-visible { background: var(--bg); color: var(--ink); outline: 2px solid var(--bg); outline-offset: 3px; }
+  .cover-open-button:active { opacity: .75; }
+  .cover-label, .cover-sub, .cover-hint, .folio { font-size: 11px; }
+  .folio { pointer-events: none; }
+  .book-project .project-tools, .book-colophon .step-detail { font-size: .75rem; }
+  .book-project .dropcap, .book-frontmatter .manifesto-body p { font-size: 1rem; line-height: 1.65; }
+  .book-colophon .process-step p, .book-colophon .capability-card .cap-desc { font-size: .875rem; line-height: 1.55; }
+  .book-lede { font-size: .7rem; }
+  .project-status, .project-subtitle { font-size: .75rem; }
+  .project-link { min-height: 44px; display: inline-flex; align-items: center; }
+  .page-content { padding: clamp(1.25rem, 3vw, 3rem); }
+  .book-project .page-content > *, .book-frontmatter .page-content > * { max-width: 68ch; margin-inline: auto; }
+  .contact-copy { max-width: 32ch; font-size: 1rem; line-height: 1.6; margin: 1rem 0; }
+  .contact-actions { display: flex; flex-direction: column; align-items: center; }
+  .copy-email { min-height: 44px; border: 0; background: transparent; color: var(--bg); text-decoration: underline; font: .75rem var(--font-mono); cursor: pointer; }
+  .copy-email:focus-visible { outline-color: var(--bg); }
+  .contact-feedback { font-size: .75rem; min-height: 1.25em; overflow-wrap: anywhere; }
+  .contents-toggle { display: inline-flex; width: auto; min-height: 44px; padding: 0 8px; font: 11px var(--font-mono); color: var(--ink); }
+  .site-nav .desktop-nav { margin-left: auto; }
+  .contents-panel {
+    position: absolute; top: 100%; right: var(--book-gutter); width: min(360px, calc(100vw - 2 * var(--book-gutter)));
+    max-height: calc(100dvh - var(--nav-height) - env(safe-area-inset-top) - 12px); overflow: auto;
+    padding: 16px 20px; background: var(--bg); border: 1px solid var(--border-strong);
+    opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(-8px);
+    transition: opacity 180ms var(--ease-standard), transform 240ms var(--ease-standard), visibility 240ms;
+  }
+  .site-nav[data-open="true"] .contents-panel { opacity: 1; visibility: visible; pointer-events: auto; transform: none; }
+  .contents-heading { font: 800 1.75rem var(--font-display); margin-bottom: 8px; }
+  .contents-panel ul { list-style: none; }
+  .contents-panel a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 6px 8px; border-bottom: 1px solid var(--border); text-decoration: none; color: var(--ink); font: 1rem var(--font-display); }
+  .contents-panel a span:last-child { font: 11px var(--font-mono); }
+  .contents-panel a[aria-current="page"], .contents-panel a:hover { background: var(--plate-bg); }
+  .book-controls .btn { padding-inline: clamp(8px, 2vw, 24px); }
+}
+@keyframes back-shade {
+  0%, 30%, 100% { opacity: 0; }
+  65% { opacity: .75; }
+}
+@media screen and (min-width: 1024px) {
+  :root {
+    --book-w: calc((100% - 2 * var(--book-gutter)) / 2);
+    --reader-height: max(300px, calc(100vh - 148px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
   }
 
-  /* `:root *` lifts the universal reset above the single-class transitions
-     used across the interface. Motion drops to one frame rather than zero,
-     so state changes still paint. */
-  :root *,
-  :root *::before,
-  :root *::after {
-    animation-duration: 0.01ms;
-    animation-iteration-count: 1;
-    transition-duration: 0.01ms;
+  /* dvh tracks the dynamic mobile URL bar; older browsers keep the vh value. */
+  @supports (height: 100dvh) {
+    :root {
+      --reader-height: max(300px, calc(100dvh - 148px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+    }
+  }
+  /* The stage is already inside the page gutter. One sheet is half the stage;
+     its open translation puts the spine at the viewport center. */
+  .book-wrap { width: 50%; }
+  .book-scene { width: 100%; }
+  .book-wrap.book-open { transform: translateX(50%); }
+  .book-wrap:not(.book-open) .book:hover { transform: rotateY(-3deg); }
+  .plate { align-items: center; justify-content: center; }
+  .plate-frame { flex: 0 1 auto; aspect-ratio: auto; width: min(100%, 520px); height: calc(100% - 2rem); min-height: 0; }
+  .plate-frame img { object-fit: contain; }
+  .book-colophon .capabilities-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .book-colophon .process-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media screen and (max-width: 1023px) {
+  :root {
+    --book-gutter: 8px;
+    --reader-height: max(300px, calc(100vh - 140px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
   }
 
-  /* Two-class rules that would otherwise keep their full timing. */
-  .site-nav .nav-links,
-  .site-nav .nav-links a,
-  .project-link:hover svg {
-    transition: none;
+  @supports (height: 100dvh) {
+    :root {
+      --reader-height: max(300px, calc(100dvh - 140px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+    }
   }
+  .book-page { padding: 6px var(--book-gutter) calc(6px + env(safe-area-inset-bottom)); justify-content: flex-start; }
+  .book-wrap, .book-scene { width: 100%; }
+  .book-3d { overflow: clip; }
+  .book-wrap { max-width: 680px; }
+  .book-wrap .book-shadow { display: none; }
+  .book-controls { margin: 6px auto 0; max-width: 680px; border-top: 1px solid var(--border); padding-top: 4px; }
+  .page-content { padding: 18px 20px 30px; }
+  .project-mobile-shot { height: clamp(120px, 24dvh, 210px); margin: 12px auto 16px; }
+  .project-mobile-shot img { object-fit: contain; }
+  .site-nav .desktop-nav { display: none; }
+  .contents-panel { left: var(--book-gutter); right: var(--book-gutter); width: auto; }
+  .sheet-flipped:not(.sheet-flipping):not(.sheet-dragging) .sheet-back { visibility: hidden; }
+}
+@media screen and (max-height: 520px) {
+  .book-scene { height: max(420px, var(--reader-height)); }
+  .book-page { justify-content: flex-start; }
+}
+@media screen and (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .book, .book-wrap:not(.book-open) .book:hover, .sheet { transform: none; }
+  .sheet { opacity: 0; pointer-events: none; }
+  .sheet-current { opacity: 1; pointer-events: auto; }
+  .sheet-back { visibility: hidden; }
+  .sheet-current .sheet-front { transform: none; }
+  .sheet-spread-back { opacity: 1; pointer-events: auto; transform: translateX(-100%); }
+  .sheet-spread-back .sheet-front { visibility: hidden; }
+  .sheet-spread-back .sheet-back { transform: none; visibility: visible; }
+}
+@media print {
+  .cover-open-button, .copy-email, .contact-feedback { display: none; }
+}
 
-  .project-link:hover svg {
-    transform: none;
-  }
+@media screen {
+  .site-nav .contents-toggle { display: inline-flex; }
+  .book-wrap[data-animating="false"], .book-wrap[data-animating="false"] .sheet { transition: none; }
+  .book-wrap[data-animating="false"] .sheet-dragging { transition: none; }
+  .book-wrap[data-animating="true"] .sheet:not(.sheet-flipping) { transition: none; }
+  .book-wrap[data-animating="true"].book-fast .sheet { transition: none; }
+  .book-wrap[data-animating="true"].book-fast { transition: none; }
+  .contents-panel a:focus-visible { outline-offset: -2px; }
+  .contents-toggle:focus-visible, .book-position:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .book-page:focus { outline: none; }
+  .book-page-title:focus-visible, .book-block-title:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+}
+@media screen and (max-width: 1023px) {
+  .sheet-dragging .sheet-back { visibility: visible; }
+  .site-nav .contents-toggle { margin-left: auto; }
+}
+@media print {
+  .book-wrap, .book-scene { width: 100%; height: auto; }
+  .sheet-back:has(.book-colophon):not(:has(#services-heading)) { display: none; }
+}
 
-  /* Book: no 3D rotation — flat pages swap with a 0.3s opacity crossfade. */
-  .book-wrap,
-  .book-wrap.book-open,
-  .book,
-  .book-wrap:not(.book-open) .book:hover,
-  .sheet {
-    transform: none;
+/* Opening/closing is the only layout-changing motion: a portrait cover grows
+   into the two-page fluid spread. Regular turns remain transform-only. */
+@media screen and (min-width: 1024px) {
+  .book-wrap:not(.book-open) { width: min(50%, calc(var(--reader-height) * .75)); }
+  .book-wrap[data-animating="true"]:not(.book-fast) {
+    transition: transform var(--flip-ms) var(--flip-ease), width var(--flip-ms) var(--flip-ease);
   }
-
-  .book-wrap,
-  .book,
-  .sheet {
-    transition: none;
+}
+@media screen {
+  .reading-mode-toggle {
+    display: block; width: 100%; min-height: 44px; margin-top: 12px; padding: 8px;
+    background: transparent; color: var(--ink); border: 1px solid var(--border-strong);
+    font: 11px var(--font-mono); cursor: pointer;
   }
-
-  .sheet {
-    transition: opacity 0.3s ease;
+  .reading-mode-toggle:hover, .reading-mode-toggle:focus-visible { background: var(--plate-bg); }
+  .book-wrap[data-reading="true"] {
+    width: 100%; max-width: none; transform: none; transition: none;
   }
-
-  .sheet:not(.sheet-current) {
-    opacity: 0;
-    pointer-events: none;
+  .book-wrap[data-reading="true"]:not(.book-open) { width: min(100%, 32rem); }
+  .book-wrap[data-reading="true"] .book-scene {
+    width: 100%; height: auto; aspect-ratio: auto; perspective: none; touch-action: auto;
   }
-
-  .sheet-current {
-    opacity: 1;
-    z-index: 30;
+  .book-wrap[data-reading="true"] .book {
+    display: flex; align-items: stretch; height: auto; transform: none; transform-style: flat;
   }
-
-  .sheet-flipping .sheet-front::after,
-  .sheet-revealed .sheet-front::before {
-    animation: none;
-    opacity: 0;
+  .book-wrap[data-reading="true"] .book-base,
+  .book-wrap[data-reading="true"] .book-shadow { display: none; }
+  .book-wrap[data-reading="true"] .sheet {
+    display: none; position: relative; inset: auto; flex: 1; min-width: 0;
+    transform: none; transition: none; opacity: 1; pointer-events: auto; touch-action: auto;
   }
-
-  .site-nav {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
+  .book-wrap[data-reading="true"] .sheet-current,
+  .book-wrap[data-reading="true"] .sheet-spread-back { display: block; }
+  .book-wrap[data-reading="true"] .sheet-front,
+  .book-wrap[data-reading="true"] .sheet-back {
+    position: relative; inset: auto; transform: none; visibility: visible; overflow: visible;
   }
+  .book-wrap[data-reading="true"] .sheet-current .sheet-back,
+  .book-wrap[data-reading="true"] .sheet-spread-back .sheet-front { display: none; }
+  .book-wrap[data-reading="true"] :is(.book-project,.book-frontmatter,.book-colophon,.cover,.contact-page,.title-page,.plate,.endpaper,.verso,.page-content) {
+    position: relative; inset: auto; overflow: visible; height: auto;
+  }
+  .book-wrap[data-reading="true"] .page-content { min-height: 0; }
+  .book-wrap[data-reading="true"] :is(.cover,.contact-page,.title-page,.endpaper,.verso) { min-height: 420px; }
+  .book-wrap[data-reading="true"] .plate-frame { width: min(100%, 480px); height: auto; aspect-ratio: 3 / 4; }
+  .book-wrap[data-reading="true"] .plate { min-height: 0; }
+  .book-wrap[data-reading="true"] .page-content::after,
+  .book-wrap[data-reading="true"] :is(.book-project,.book-frontmatter,.book-colophon)::after { display: none; }
+  .book-wrap[data-reading="true"] :is(h1,h2,h3) { scroll-margin-top: calc(var(--nav-height) + 16px); }
+  .book-wrap[data-reading="true"] .status-active { animation: none; }
 }

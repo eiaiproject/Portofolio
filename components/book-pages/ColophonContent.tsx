@@ -31,7 +31,7 @@ export default function ColophonContent({
           className="book-block"
           aria-labelledby={`services-heading${idSuffix}`}
         >
-          <h3 className="book-block-title" id={`services-heading${idSuffix}`}>
+          <h3 className="book-block-title" id={`services-heading${idSuffix}`} tabIndex={-1}>
             Services.
           </h3>
           <div className="capabilities-grid">
@@ -81,7 +81,7 @@ export default function ColophonContent({
           className="book-block"
           aria-labelledby={`workflow-heading${idSuffix}`}
         >
-          <h3 className="book-block-title" id={`workflow-heading${idSuffix}`}>
+          <h3 className="book-block-title" id={`workflow-heading${idSuffix}`} tabIndex={-1}>
             The Workflow.
           </h3>
           <div className="process-track">

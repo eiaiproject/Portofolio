@@ -52,11 +52,11 @@ AI helps me explore and implement faster. Product decisions, scope, and quality 
 
 ## How to read it
 
-- Click the right page or **Next** to turn forward. Click the left page or **Prev** to go back.
+- Click the outer edge of a page or **Next** to turn forward. Click the left outer edge or **Prev** to go back.
 - The arrow keys do the same thing. On a touch screen, swipe left or right.
 - Header links jump straight to About, Work, Capabilities, Process, or Contact.
 - Every project link opens the live product in a new tab.
-- Main pages have direct links: `/#about`, `/#work`, `/#capabilities`, `/#process`, `/#contact`.
+- Main pages and every project have direct links: `/#about`, `/#expend`, `/#invois`, `/#ledjer`, `/#kodingu`, `/#capabilities`, `/#process`, `/#contact`. The Contents control opens the full chapter index.
 
 ## Built with
 
@@ -71,7 +71,7 @@ AI helps me explore and implement faster. Product decisions, scope, and quality 
 
 The site has no backend and no database. `npm run build` writes a complete static site to `out/`.
 
-The book engine is one controlled component in `components/Book.tsx`. Each sheet is a CSS 3D plane that rotates around the spine. The flip animates the transform only, so the layout stays still. All pages stay in the DOM, so search engines can read the whole book.
+The book engine uses semantic page targets in `app/page.tsx`, a single transition transaction, shared timing policy in `lib/book-motion.ts`, and a controlled renderer in `components/Book.tsx`. Each sheet is a CSS 3D plane that rotates around the spine. The flip animates the transform only, so the layout stays still. All pages stay in the DOM, so search engines can read the whole book.
 
 ## Run locally
 
@@ -137,3 +137,7 @@ For project inquiries, use the [contact page](https://anggieirawan.my.id/#contac
 ## License
 
 MIT. Copyright 2026 Anggie Irawan.
+
+### Reader V2 checks
+
+Run `npx playwright test -c playwright.reader.config.ts` for the functional reader checks in Chromium, Firefox and WebKit. The Contents menu also offers a non-animated text view with natural document scrolling. V1 visual baselines need an intentional refresh after the new layout is approved.

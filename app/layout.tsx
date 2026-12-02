@@ -85,15 +85,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${playfair.variable} ${spaceMono.variable}`}>
-      <head>
-        {/* Preload project plates so they are decoded before the reader
-            flips to each spread (plates are 3D-rotated off-screen at rest,
-            so lazy loading never fires the IntersectionObserver in time). */}
-        <link rel="preload" as="image" href="/expend-plate.webp" type="image/webp" />
-        <link rel="preload" as="image" href="/invoiz-plate.webp" type="image/webp" />
-        <link rel="preload" as="image" href="/ledjer-plate.webp" type="image/webp" />
-        <link rel="preload" as="image" href="/kodingu-plate.webp" type="image/webp" />
-      </head>
       <body>
         <noscript>
           <p className="noscript-note">

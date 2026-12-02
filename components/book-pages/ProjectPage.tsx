@@ -21,7 +21,7 @@ export default function ProjectPage({
     <div className="book-project">
       <div className="page-content">
         <span className="project-status">
-          <span className="project-status-dot" aria-hidden="true" />{" "}
+          <span className={"project-status-dot" + (project.status === "Active Development" ? " status-active" : "")} aria-hidden="true" />{" "}
           {project.status}
         </span>
         <h2
@@ -32,26 +32,7 @@ export default function ProjectPage({
           {project.name}
         </h2>
         <p className="project-subtitle">{project.subtitle}</p>
-        <p className="dropcap">{project.description}</p>
-        <div className="project-highlights">
-          {project.highlights.map((h) => (
-            <span key={h} className="project-highlight">
-              {h}
-            </span>
-          ))}
-        </div>
-        <div className="project-lesson">{project.lesson}</div>
-        <p className="project-tools">{project.tools}</p>
-        <a
-          href={project.link}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="project-link"
-          aria-label={`View ${project.name} ${project.linkLabel === "View Current Build" ? "current build" : "live app"}, opens in a new tab`}
-        >
-          {project.linkLabel} <ArrowUpRight size={16} weight="Outline" />
-        </a>
-        {/* Mobile-only screenshot — hidden on wide screens, where the plate
+        {/* Mobile-only brand plate — hidden on wide screens, where the plate
             on the facing page shows instead. */}
         <div className="visual-frame project-mobile-shot">
           <picture>
@@ -80,6 +61,26 @@ export default function ProjectPage({
             [ {project.name} Brand Card ]
           </span>
         </div>
+        <p className="dropcap">{project.description}</p>
+        <div className="project-highlights">
+          {project.highlights.map((h) => (
+            <span key={h} className="project-highlight">
+              {h}
+            </span>
+          ))}
+        </div>
+        <div className="project-lesson">{project.lesson}</div>
+        <p className="project-tools">{project.tools}</p>
+        <a
+          href={project.link}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="project-link"
+          aria-label={`View ${project.name} ${project.linkLabel === "View Current Build" ? "current build" : "live app"}, opens in a new tab`}
+        >
+          {project.linkLabel} <ArrowUpRight size={16} weight="Outline" />
+        </a>
+
       </div>
       <span className="folio" aria-hidden="true">
         {folio}
