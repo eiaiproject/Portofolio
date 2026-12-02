@@ -2193,3 +2193,55 @@ button:focus:not(:focus-visible) {
   .book-wrap, .book-scene { width: 100%; height: auto; }
   .sheet-back:has(.book-colophon):not(:has(#services-heading)) { display: none; }
 }
+
+/* Opening/closing is the only layout-changing motion: a portrait cover grows
+   into the two-page fluid spread. Regular turns remain transform-only. */
+@media screen and (min-width: 1024px) {
+  .book-wrap:not(.book-open) { width: min(50%, calc(var(--reader-height) * .75)); }
+  .book-wrap[data-animating="true"]:not(.book-fast) {
+    transition: transform var(--flip-ms) var(--flip-ease), width var(--flip-ms) var(--flip-ease);
+  }
+}
+@media screen {
+  .reading-mode-toggle {
+    display: block; width: 100%; min-height: 44px; margin-top: 12px; padding: 8px;
+    background: transparent; color: var(--ink); border: 1px solid var(--border-strong);
+    font: 11px var(--font-mono); cursor: pointer;
+  }
+  .reading-mode-toggle:hover, .reading-mode-toggle:focus-visible { background: var(--plate-bg); }
+  .book-wrap[data-reading="true"] {
+    width: 100%; max-width: none; transform: none; transition: none;
+  }
+  .book-wrap[data-reading="true"]:not(.book-open) { width: min(100%, 32rem); }
+  .book-wrap[data-reading="true"] .book-scene {
+    width: 100%; height: auto; aspect-ratio: auto; perspective: none; touch-action: auto;
+  }
+  .book-wrap[data-reading="true"] .book {
+    display: flex; align-items: stretch; height: auto; transform: none; transform-style: flat;
+  }
+  .book-wrap[data-reading="true"] .book-base,
+  .book-wrap[data-reading="true"] .book-shadow { display: none; }
+  .book-wrap[data-reading="true"] .sheet {
+    display: none; position: relative; inset: auto; flex: 1; min-width: 0;
+    transform: none; transition: none; opacity: 1; pointer-events: auto; touch-action: auto;
+  }
+  .book-wrap[data-reading="true"] .sheet-current,
+  .book-wrap[data-reading="true"] .sheet-spread-back { display: block; }
+  .book-wrap[data-reading="true"] .sheet-front,
+  .book-wrap[data-reading="true"] .sheet-back {
+    position: relative; inset: auto; transform: none; visibility: visible; overflow: visible;
+  }
+  .book-wrap[data-reading="true"] .sheet-current .sheet-back,
+  .book-wrap[data-reading="true"] .sheet-spread-back .sheet-front { display: none; }
+  .book-wrap[data-reading="true"] :is(.book-project,.book-frontmatter,.book-colophon,.cover,.contact-page,.title-page,.plate,.endpaper,.verso,.page-content) {
+    position: relative; inset: auto; overflow: visible; height: auto;
+  }
+  .book-wrap[data-reading="true"] .page-content { min-height: 0; }
+  .book-wrap[data-reading="true"] :is(.cover,.contact-page,.title-page,.endpaper,.verso) { min-height: 420px; }
+  .book-wrap[data-reading="true"] .plate-frame { width: min(100%, 480px); height: auto; aspect-ratio: 3 / 4; }
+  .book-wrap[data-reading="true"] .plate { min-height: 0; }
+  .book-wrap[data-reading="true"] .page-content::after,
+  .book-wrap[data-reading="true"] :is(.book-project,.book-frontmatter,.book-colophon)::after { display: none; }
+  .book-wrap[data-reading="true"] :is(h1,h2,h3) { scroll-margin-top: calc(var(--nav-height) + 16px); }
+  .book-wrap[data-reading="true"] .status-active { animation: none; }
+}

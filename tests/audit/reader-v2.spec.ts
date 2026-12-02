@@ -111,3 +111,17 @@ test("cover button opens the book and incoming heading receives focus", async ({
   await expect(page).toHaveURL(/#title$/);
   await expect(page.locator("#book-heading-title")).toBeFocused();
 });
+
+test("optional text view keeps the selected chapter and releases internal scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 620 });
+  await open(page, "#process");
+  await page.getByRole("button", { name: "Open contents menu" }).click();
+  await page.getByRole("button", { name: "Read without page turns" }).click();
+  await expect(page.locator(".book-wrap")).toHaveAttribute("data-reading", "true");
+  await expect(page.locator(".sheet-current .page-content")).toHaveCSS("overflow-y", "visible");
+  await expect(page).toHaveURL(/#process$/);
+  await page.getByRole("button", { name: "Open contents menu" }).click();
+  await page.getByRole("button", { name: "Return to book view" }).click();
+  await expect(page.locator(".book-wrap")).toHaveAttribute("data-reading", "false");
+  await expect(page).toHaveURL(/#process$/);
+});

@@ -278,8 +278,8 @@ Reading this as: printed-monograph portfolio in interactive book form for founde
 
 ## Monograph V2 — fluid reader (supersedes older geometry and timing)
 
-- Desktop: two fluid pages fill the available width; the closed cover occupies one centered sheet. Spread centering and hinge rotation use one transaction duration. Portrait plates are contained, not cropped. Reading measure remains constrained.
-- Mobile/tablet: one near-edge-to-edge page (tablet max 680px), chapter title and position controls, a contents disclosure, natural vertical reading within each page and horizontal touch turns. Short viewports can scroll the document.
+- Desktop: two fluid pages fill the available width; the closed cover is centered and constrained to portrait proportions, expanding to the fluid sheet width while the cover rotates. Width interpolation is limited to cover transitions and requires frame profiling; regular paper turns remain transform-only. Portrait plates are contained, not cropped. Reading measure remains constrained.
+- Mobile/tablet: one near-edge-to-edge page (tablet max 680px), chapter title and position controls, a contents disclosure, natural vertical reading within each page and horizontal touch turns. Short viewports can scroll the document. Contents also offers an explicit text view that removes internal scrolling and spatial turns while preserving chapter identity.
 - Motion: 850ms desktop cover opening, 700ms closing, 600ms desktop paper; 600ms mobile cover, 500ms paper; 260ms direct jump. Reduced motion is an instant flat layout retaining both visible desktop faces and all content.
 - Navigation: stable semantic targets, per-project hashes, history restoration, explicit section focus for Capabilities and Process. No independent focus timeout. One completion fallback per transition.
 - Status: shipped static; active development receives a limited pulse while current. No extra animation libraries.

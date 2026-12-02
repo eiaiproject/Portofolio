@@ -19,8 +19,9 @@ const links = [
   { id: "contact", label: "Contact" },
 ];
 
-export default function SiteHeader({ active, busy, onNavigate }: Readonly<{
-  active: NavigationTarget; busy: boolean;
+export default function SiteHeader({ active, busy, reading, onToggleReading, onNavigate }: Readonly<{
+  active: NavigationTarget; busy: boolean; reading: boolean;
+  onToggleReading: () => void;
   onNavigate: (target: NavigationTarget) => boolean;
 }>) {
   const [open, setOpen] = useState(false);
@@ -95,6 +96,10 @@ export default function SiteHeader({ active, busy, onNavigate }: Readonly<{
               <span>{label}</span><span aria-hidden="true">{String(i).padStart(2, "0")}</span>
             </a></li>)}
           </ul>
+          <button type="button" className="reading-mode-toggle" aria-pressed={reading} disabled={busy}
+            onClick={() => { onToggleReading(); close(false); }}>
+            {reading ? "Return to book view" : "Read without page turns"}
+          </button>
         </div>
       </nav>
     </header>

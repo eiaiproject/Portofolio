@@ -137,3 +137,7 @@ For project inquiries, use the [contact page](https://anggieirawan.my.id/#contac
 ## License
 
 MIT. Copyright 2026 Anggie Irawan.
+
+### Reader V2 checks
+
+Run `npx playwright test -c playwright.reader.config.ts` for the functional reader checks in Chromium, Firefox and WebKit. The Contents menu also offers a non-animated text view with natural document scrolling. V1 visual baselines need an intentional refresh after the new layout is approved.

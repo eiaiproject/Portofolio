@@ -46,6 +46,7 @@ export default function Home() {
   const [isMobile, setIsMobile] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [ready, setReady] = useState(false);
+  const [reading, setReading] = useState(false);
   const [focusRequest, setFocusRequest] = useState<{ target: NavigationTarget; serial: number } | null>(null);
   const targetRef = useRef<NavigationTarget>("cover");
   const transaction = useRef<BookTransition | null>(null);
@@ -200,10 +201,11 @@ export default function Home() {
     if (!heading) return;
     const scroll = heading.closest<HTMLElement>(".page-content");
     if (scroll && (next === "capabilities" || next === "process")) {
-      scroll.scrollTop += heading.getBoundingClientRect().top - scroll.getBoundingClientRect().top - 16;
+      if (reading) heading.scrollIntoView({ block: "start", behavior: "instant" });
+      else scroll.scrollTop += heading.getBoundingClientRect().top - scroll.getBoundingClientRect().top - 16;
     }
     heading.focus({ preventScroll: true });
-  }, [focusRequest, flip]);
+  }, [focusRequest, flip, reading]);
 
   const navigate = useCallback((next: NavigationTarget, direct = false): boolean => {
     if (transaction.current) return false;
@@ -218,7 +220,7 @@ export default function Home() {
     document.getElementById("book-main")?.focus({ preventScroll: true });
     targetRef.current = next;
     setTarget(next);
-    if (from === to || reduced || !ready) {
+    if (from === to || reduced || reading || !ready) {
       syncLocation(next, "push");
       focusTarget(next);
       return true;
@@ -231,7 +233,7 @@ export default function Home() {
     transaction.current = active;
     setFlip(active);
     return true;
-  }, [sheets, reduced, ready, isMobile, syncLocation, focusTarget]);
+  }, [sheets, reduced, reading, ready, isMobile, syncLocation, focusTarget]);
 
   const flipTo = useCallback((index: number) => {
     if (index < 0 || index > maxPage) return false;
@@ -243,6 +245,13 @@ export default function Home() {
       <SiteHeader
         active={target}
         busy={!!flip}
+        reading={reading}
+        onToggleReading={() => {
+          if (transaction.current) return;
+          document.getElementById("book-main")?.focus({ preventScroll: true });
+          setReading(v => !v);
+          focusTarget(targetRef.current);
+        }}
         onNavigate={(next) => navigate(next, true)}
       />
       <Book
@@ -251,6 +260,7 @@ export default function Home() {
         flip={flip}
         ready={ready}
         reduced={reduced}
+        reading={reading}
         narrow={isMobile}
         onFlip={flipTo}
         onFlipComplete={finishFlip}
