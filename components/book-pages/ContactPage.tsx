@@ -17,7 +17,7 @@ export default function ContactPage({ folio }: Readonly<{ folio: string }>) {
           try { await navigator.clipboard.writeText(email); setFeedback("Email copied."); }
           catch { setFeedback(email); }
         }}>Copy email address</button>
-        <p className="contact-feedback" role="status">{feedback}</p>
+        <output className="contact-feedback">{feedback}</output>
       </div>
       <span className="folio" aria-hidden="true">{folio}</span>
     </div>

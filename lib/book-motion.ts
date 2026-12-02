@@ -1,5 +1,4 @@
 /** Shared timing policy. The transaction supplies the actual duration to CSS. */
-export type NavigationTarget = string;
 export type MotionMode = "turn" | "jump";
 
 export function durationFor(from: number, to: number, narrow: boolean, mode: MotionMode): number {

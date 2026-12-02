@@ -16,8 +16,8 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci --ignore-scripts
-      - run: npx playwright install --with-deps chromium firefox webkit
-      - run: npx playwright test -c playwright.reader.config.ts
+      - run: ./node_modules/.bin/playwright install --with-deps chromium firefox webkit
+      - run: ./node_modules/.bin/playwright test -c playwright.reader.config.ts
       - uses: actions/upload-artifact@v4
         if: always()
         with:

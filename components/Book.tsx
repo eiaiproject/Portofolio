@@ -1,11 +1,11 @@
 "use client";
 
 import {
-  useEffect, useRef, type CSSProperties, type KeyboardEvent,
+  useEffect, useRef, type CSSProperties,
   type MouseEvent, type PointerEvent, type ReactNode, type TransitionEvent,
 } from "react";
 import { flushSync } from "react-dom";
-import type { MotionMode, NavigationTarget } from "@/lib/book-motion";
+import type { MotionMode } from "@/lib/book-motion";
 
 export interface BookSheet {
   id: string;
@@ -16,7 +16,7 @@ export interface BookTransition {
   id: number;
   from: number;
   to: number;
-  target: NavigationTarget;
+  target: string;
   mode: MotionMode;
   duration: number;
 }
@@ -124,29 +124,35 @@ export default function Book({ sheets, current, flip, ready, reduced, reading, n
     drag.current = { pointer: e.pointerId, x: e.clientX, y: e.clientY, at: performance.now() };
   };
 
+  // Pick up the sheet that is about to turn under the finger. Returns null for
+  // a vertical scroll, a sub-threshold move, or a turn past either cover.
+  const beginDrag = (d: Drag, e: PointerEvent<HTMLDivElement>, dx: number, dy: number): HTMLDivElement | null => {
+    if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { clearDrag(); return null; }
+    if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.4) return null;
+    const direction = dx < 0 ? 1 : -1;
+    const index = direction === 1 ? current : current - 1;
+    if (current + direction < 0 || current + direction > maxPage) return null;
+    const el = sheetEls.current.get(index);
+    if (!el) return null;
+    d.el = el; d.index = index; d.direction = direction; d.originalZ = el.style.zIndex;
+    el.classList.add("sheet-dragging");
+    el.style.zIndex = "120";
+    e.currentTarget.setPointerCapture(e.pointerId);
+    return el;
+  };
+
   const pointerMove = (e: PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
     if (!d || d.pointer !== e.pointerId || busy || d.settling) return;
     const dx = e.clientX - d.x, dy = e.clientY - d.y;
     if (Math.hypot(dx, dy) > 10) suppressClick.current = true;
     if (!narrow || reduced || e.pointerType !== "touch") return;
-    if (!d.el) {
-      if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { clearDrag(); return; }
-      if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
-      const direction = dx < 0 ? 1 : -1;
-      const index = direction === 1 ? current : current - 1;
-      if (current + direction < 0 || current + direction > maxPage) return;
-      const el = sheetEls.current.get(index);
-      if (!el) return;
-      d.el = el; d.index = index; d.direction = direction; d.originalZ = el.style.zIndex;
-      el.classList.add("sheet-dragging");
-      el.style.zIndex = "120";
-      e.currentTarget.setPointerCapture(e.pointerId);
-    }
+    const el = d.el ?? beginDrag(d, e, dx, dy);
+    if (!el) return;
     const fraction = Math.min(1, Math.max(0, (e.clientX - d.x) * -d.direction! /
       Math.max(1, wrap.current?.clientWidth ?? 300)));
     d.angle = d.direction === 1 ? -180 * fraction : -180 + 180 * fraction;
-    d.el.style.transform = "rotateY(" + d.angle + "deg)";
+    el.style.transform = "rotateY(" + d.angle + "deg)";
   };
 
   const pointerEnd = (e: PointerEvent<HTMLDivElement>) => {
@@ -189,20 +195,12 @@ export default function Book({ sheets, current, flip, ready, reduced, reading, n
     else if (i < current && e.clientX <= rect.left + edge) onFlip(current - 1);
   };
 
-  const keyDown = (e: KeyboardEvent<HTMLElement>) => {
-    if (busy || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
-        interactive(e.target) || e.defaultPrevented) return;
-    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-      e.preventDefault();
-      onFlip(current + (e.key === "ArrowRight" ? 1 : -1));
-    }
-  };
-
-  // Body-level shortcuts work before the reader receives focus, but never
-  // intercept the header, a form control or modified browser shortcuts.
+  // One keyboard path for the whole reader: shortcuts work wherever focus sits
+  // outside an interactive control, so no element needs its own key listener.
   useEffect(() => {
     const listener = (e: globalThis.KeyboardEvent) => {
-      if (e.target !== document.body || document.querySelector('.site-nav[data-open="true"]') || busy || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (busy || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (document.querySelector('.site-nav[data-open="true"]') || interactive(e.target)) return;
       if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
         e.preventDefault();
         onFlip(current + (e.key === "ArrowRight" ? 1 : -1));
@@ -228,7 +226,7 @@ export default function Book({ sheets, current, flip, ready, reduced, reading, n
 
   return (
     <section ref={root} className="book-page" id="book-main" tabIndex={-1}
-      aria-label="Portfolio book" aria-keyshortcuts="ArrowRight ArrowLeft" onKeyDown={keyDown}>
+      aria-label="Portfolio book" aria-keyshortcuts="ArrowRight ArrowLeft">
       <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
         {settled === 0 ? "Cover" : "Page " + settled + " of " + maxPage + ": " + name}
       </p>
@@ -245,13 +243,16 @@ export default function Book({ sheets, current, flip, ready, reduced, reading, n
               <div className="book-base" aria-hidden="true" />
               {sheets.map((sheet, i) => {
                 const backVisible = !narrow && i === current - 1;
-                const zIndex = moving === i ? 100 + i : i < current ? i + 1 : sheets.length - i;
+                let zIndex = sheets.length - i;
+                if (i < current) zIndex = i + 1;
+                if (moving === i) zIndex = 100 + i;
                 const classes = ["sheet", i < current && "sheet-flipped", i === current && "sheet-current",
                   i === 0 && "sheet-cover", i === moving && "sheet-flipping",
                   flip?.mode === "turn" && i === current && "sheet-revealed",
                   backVisible && "sheet-spread-back"].filter(Boolean).join(" ");
                 return (
-                  <div key={sheet.id} className={classes} style={{ zIndex }}
+                  <div // NOSONAR -- pointer-only page-turn surface; keyboard parity lives in the labelled Prev/Next buttons and arrow keys.
+                    key={sheet.id} className={classes} style={{ zIndex }}
                     ref={el => { if (el) sheetEls.current.set(i, el); else sheetEls.current.delete(i); }}
                     onClick={handleClick(i)} onTransitionEnd={endTurn(i)}>
                     <div className="sheet-front" inert={busy || i !== current}

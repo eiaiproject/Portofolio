@@ -14,41 +14,45 @@ import ContactPage from "@/components/book-pages/ContactPage";
 import Verso from "@/components/book-pages/Verso";
 import { PROJECTS } from "@/lib/projects";
 
-import { durationFor, type NavigationTarget } from "@/lib/book-motion";
+import { durationFor } from "@/lib/book-motion";
 
 const aliases: Record<string, string> = {
   home: "cover", "book-main": "cover", manifesto: "about", work: "expend",
   colophon: "capabilities",
 };
 
-function readTarget(): NavigationTarget {
+function readTarget(): string {
   const raw = window.location.hash.slice(1).toLowerCase();
   const target = aliases[raw] ?? raw;
   return ["cover", "title", "about", "capabilities", "process", "contact",
     ...PROJECTS.map(p => p.slug)].includes(target) ? target : "cover";
 }
 
-function indexFor(target: NavigationTarget, sheets: BookSheet[]) {
-  const id = target === "about" ? "manifesto"
-    : target === "capabilities" || target === "process"
-      ? (sheets.some(s => s.id === "colophon") ? "colophon" : "contact")
-      : target;
+function indexFor(target: string, sheets: BookSheet[]) {
+  let id = target;
+  if (target === "about") {
+    id = "manifesto";
+  } else if (target === "capabilities" || target === "process") {
+    id = sheets.some(s => s.id === "colophon") ? "colophon" : "contact";
+  }
   return Math.max(0, sheets.findIndex(s => s.id === id));
 }
 
-function targetFor(id: string): NavigationTarget {
-  return id === "manifesto" ? "about" : id === "colophon" ? "capabilities" : id;
+function targetFor(id: string): string {
+  if (id === "manifesto") return "about";
+  if (id === "colophon") return "capabilities";
+  return id;
 }
 
 export default function Home() {
-  const [target, setTarget] = useState<NavigationTarget>("cover");
+  const [target, setTarget] = useState<string>("cover");
   const [flip, setFlip] = useState<BookTransition | null>(null);
   const [isMobile, setIsMobile] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [ready, setReady] = useState(false);
   const [reading, setReading] = useState(false);
-  const [focusRequest, setFocusRequest] = useState<{ target: NavigationTarget; serial: number } | null>(null);
-  const targetRef = useRef<NavigationTarget>("cover");
+  const [focusRequest, setFocusRequest] = useState<{ target: string; serial: number } | null>(null);
+  const targetRef = useRef<string>("cover");
   const transaction = useRef<BookTransition | null>(null);
   const serial = useRef(0);
 
@@ -128,11 +132,11 @@ export default function Home() {
     setFlip(null);
   }, []);
 
-  const focusTarget = useCallback((next: NavigationTarget) => {
+  const focusTarget = useCallback((next: string) => {
     setFocusRequest({ target: next, serial: ++serial.current });
   }, []);
 
-  const syncLocation = useCallback((next: NavigationTarget, history: "push" | "none") => {
+  const syncLocation = useCallback((next: string, history: "push" | "none") => {
     if (history === "push" && window.location.hash !== "#" + next) {
       window.history.pushState(null, "", "#" + next);
     }
@@ -140,7 +144,7 @@ export default function Home() {
 
   const finishFlip = useCallback((id: number) => {
     const active = transaction.current;
-    if (!active || active.id !== id) return;
+    if (active?.id !== id) return;
     transaction.current = null;
     setFlip(null);
     syncLocation(active.target, "push");
@@ -194,9 +198,9 @@ export default function Home() {
   useEffect(() => {
     if (!focusRequest || flip) return;
     const next = focusRequest.target;
-    const id = next === "capabilities" ? "services-heading"
-      : next === "process" ? "workflow-heading"
-      : "book-heading-" + (next === "about" ? "manifesto" : next);
+    let id = "book-heading-" + (next === "about" ? "manifesto" : next);
+    if (next === "capabilities") id = "services-heading";
+    else if (next === "process") id = "workflow-heading";
     const heading = document.getElementById(id);
     if (!heading) return;
     const scroll = heading.closest<HTMLElement>(".page-content");
@@ -207,7 +211,7 @@ export default function Home() {
     heading.focus({ preventScroll: true });
   }, [focusRequest, flip, reading]);
 
-  const navigate = useCallback((next: NavigationTarget, direct = false): boolean => {
+  const navigate = useCallback((next: string, direct = false): boolean => {
     if (transaction.current) return false;
     const from = indexFor(targetRef.current, sheets);
     const to = indexFor(next, sheets);

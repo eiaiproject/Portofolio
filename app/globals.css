@@ -29,7 +29,13 @@
   /* Book geometry */
   --book-w: min(88vw, 420px);
   --flip-ease: cubic-bezier(0.645, 0.045, 0.355, 1);
-  --flip-ms: 1100ms;
+
+  /* Monograph V2 motion: fluid spread, pocket reader, shared transaction. */
+  --flip-ms: 600ms;
+  --ease-standard: cubic-bezier(.2, 0, 0, 1);
+  --ease-paper: cubic-bezier(.4, .05, .25, 1);
+  --ease-cover: cubic-bezier(.55, .06, .22, 1);
+  --book-gutter: 24px;
 }
 
 /* Mobile-first: size the book from the available height (nav + page chrome +
@@ -607,8 +613,10 @@ main {
   min-height: 44px;
 }
 
-.project-link svg {
-  transition: transform 0.2s ease;
+@media (prefers-reduced-motion: no-preference) {
+  .project-link svg {
+    transition: transform 0.2s ease;
+  }
 }
 
 .project-link:hover svg {
@@ -2039,13 +2047,6 @@ button:focus:not(:focus-visible) {
 
 
 /* Monograph V2 — fluid spread, pocket reader, shared motion transaction. */
-:root {
-  --ease-standard: cubic-bezier(.2, 0, 0, 1);
-  --ease-paper: cubic-bezier(.4, .05, .25, 1);
-  --ease-cover: cubic-bezier(.55, .06, .22, 1);
-  --flip-ms: 600ms;
-  --book-gutter: 24px;
-}
 @media screen {
   .book-page { min-width: 0; padding: 12px var(--book-gutter) calc(12px + env(safe-area-inset-bottom)); }
   .book-3d { width: 100%; min-width: 0; }
@@ -2120,7 +2121,13 @@ button:focus:not(:focus-visible) {
   :root {
     --book-w: calc((100% - 2 * var(--book-gutter)) / 2);
     --reader-height: max(300px, calc(100vh - 148px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
-    --reader-height: max(300px, calc(100dvh - 148px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  }
+
+  /* dvh tracks the dynamic mobile URL bar; older browsers keep the vh value. */
+  @supports (height: 100dvh) {
+    :root {
+      --reader-height: max(300px, calc(100dvh - 148px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+    }
   }
   /* The stage is already inside the page gutter. One sheet is half the stage;
      its open translation puts the spine at the viewport center. */
@@ -2138,7 +2145,12 @@ button:focus:not(:focus-visible) {
   :root {
     --book-gutter: 8px;
     --reader-height: max(300px, calc(100vh - 140px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
-    --reader-height: max(300px, calc(100dvh - 140px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  }
+
+  @supports (height: 100dvh) {
+    :root {
+      --reader-height: max(300px, calc(100dvh - 140px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+    }
   }
   .book-page { padding: 6px var(--book-gutter) calc(6px + env(safe-area-inset-bottom)); justify-content: flex-start; }
   .book-wrap, .book-scene { width: 100%; }

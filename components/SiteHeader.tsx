@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { PROJECTS } from "@/lib/projects";
-import type { NavigationTarget } from "@/lib/book-motion";
 
 const chapters = [
   { id: "cover", label: "Cover" },
@@ -20,9 +19,9 @@ const links = [
 ];
 
 export default function SiteHeader({ active, busy, reading, onToggleReading, onNavigate }: Readonly<{
-  active: NavigationTarget; busy: boolean; reading: boolean;
+  active: string; busy: boolean; reading: boolean;
   onToggleReading: () => void;
-  onNavigate: (target: NavigationTarget) => boolean;
+  onNavigate: (target: string) => boolean;
 }>) {
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
