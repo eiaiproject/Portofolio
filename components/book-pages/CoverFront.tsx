@@ -1,6 +1,6 @@
 /**
  * Sheet 0 front — the hard cover.
- * Ink board, foil frame, monogram. Same brand copy as the original hero.
+ * Ink board, foil frame, monogram. Introduces the portfolio and its purpose.
  */
 export default function CoverFront() {
   return (
@@ -13,7 +13,7 @@ export default function CoverFront() {
       </h1>
       <p className="cover-sub">AI-Assisted Product Builder</p>
       <p className="cover-tagline">
-        &ldquo;I turn rough ideas into simple working web products.&rdquo;
+        &ldquo;I build practical web products that make everyday work simpler.&rdquo;
       </p>
 
     </div>

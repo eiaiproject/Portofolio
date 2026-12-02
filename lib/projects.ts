@@ -1,140 +1,115 @@
 /**
- * Portfolio project data.
- *
- * Copy is kept in sync with the live GitHub repos under `eiaiproject`
- * (last audit: Nov 2026 — Expend, Invois, Ledjer, Kodingu). Descriptions and
- * stack lines mirror each repo's `package.json` + README; lessons stay in
- * the author's own voice.
- *
- * Records are stored as compact tuples (one field per element, order follows
- * the Project interface) and mapped back by `toProject()`. The four entries
- * share an identical field structure, so this file is excluded from
- * SonarCloud's duplication detection (sonar.cpd.exclusions in
- * sonar-project.properties): TS duplication detection normalizes string
- * literals, so repeating-record structure is flagged regardless of content.
+ * Visitor-facing case studies. Product capabilities and status were checked
+ * against the four project repositories on 2 December 2026.
+ * Keep the problem, solution, design consideration, and technical details
+ * separate so readers do not need a technical background.
+ * The Invois asset filename intentionally preserves the existing public URL.
  */
 
 export interface Project {
   slug: string;
   name: string;
-  status: "Shipped" | "Active Development";
+  status: "Early development" | "Stable release" | "In development" | "Available";
   subtitle: string;
-  /** First paragraph of the case study — rendered with the dropcap rule. */
+  problem: string;
   description: string;
   highlights: string[];
-  /** Lesson blockout, verbatim (typographic quotes included). */
   lesson: string;
-  /** Mono stack line, verbatim, including the "Stack: " prefix. */
   tools: string;
   link: string;
   linkLabel: string;
   image: string;
   imageAlt: string;
-}
-
-type ProjectTuple = readonly [
-  slug: string,
-  name: string,
-  status: Project["status"],
-  subtitle: string,
-  description: string,
-  highlights: string[],
-  lesson: string,
-  tools: string,
-  link: string,
-  linkLabel: string,
-  image: string,
-  imageAlt: string,
-];
-
-function toProject([
-  slug,
-  name,
-  status,
-  subtitle,
-  description,
-  highlights,
-  lesson,
-  tools,
-  link,
-  linkLabel,
-  image,
-  imageAlt,
-]: ProjectTuple): Project {
-  return {
-    slug,
-    name,
-    status,
-    subtitle,
-    description,
-    highlights,
-    lesson,
-    tools,
-    link,
-    linkLabel,
-    image,
-    imageAlt,
-  };
+  category: "FinanceApplication" | "BusinessApplication" | "EducationalApplication";
 }
 
 export const PROJECTS: Project[] = [
-  toProject([
-    "expend",
-    "Expend",
-    "Shipped",
-    "Chat-First Offline Expense Tracker",
-    "Individuals lose track of small daily expenses because existing tools require accounts or constant connectivity. Expend gives them a private, offline-first PWA to log expenses in seconds via chat or scan receipts with on-device OCR, with no setup and no data lock-in.",
-    ["Chat entry", "OCR receipts", "Bilingual", "Works offline"],
-    "\u201CLocal-first architecture teaches more about data modeling and state management than any API tutorial.\u201D",
-    "Stack: React 19, Vite, Tailwind CSS 4, Dexie (IndexedDB), React Router 7, Tesseract.js, PWA",
-    "https://expend.pages.dev",
-    "View Live App",
-    "/expend-plate.png",
-    "Expend brand card · wordmark on a light sage-toned background with feature list",
-  ]),
-  toProject([
-    "invois",
-    "Invois",
-    "Shipped",
-    "Offline-First Invoice & Receipt Maker",
-    "Freelancers and small businesses need a fast way to create invoices and receipts without being locked into a server account or losing access when offline.",
-    ["PDF export", "Reusable clients", "Auto-numbering", "Works offline"],
-    "\u201CDocument workflows need careful state rules: paid invoices, linked receipts, and local persistence all have to agree before the UI feels trustworthy.\u201D",
-    "Stack: React, TypeScript, Vite, React Router, IndexedDB, jsPDF, JSZip, PWA",
-    "https://invois.pages.dev",
-    "View Live App",
-    /* NOTE: filename is intentionally "invoiz-plate.png" (not "invois") —
-       baked into the public/ asset and any CDN caches. Changing it now would
-       orphan existing links, so the typo is preserved deliberately. */
-    "/invoiz-plate.png",
-    "Invois brand card · wordmark on a cream background with olive accents and feature list",
-  ]),
-  toProject([
-    "ledjer",
-    "Ledjer",
-    "Active Development",
-    "Double-Entry Bookkeeping for UMKM",
-    "Indonesian MSMEs need double-entry bookkeeping in Bahasa Indonesia without spreadsheet complexity. Ledjer records cash, stock, and capital on Cloudflare's edge with balanced journals, void with audit trail, and profit-loss, balance-sheet, and ledger reports.",
-    ["6 transaction types", "Double-entry", "Financial reports", "Stock & HPP"],
-    "\u201CRigid financial systems need database-level validation to guarantee data integrity regardless of frontend state.\u201D",
-    "Stack: React 19, Vite, Tailwind CSS 4, TanStack Query, Hono, Cloudflare D1, R2, Workers",
-    "https://ledjer.id",
-    "View Current Build",
-    "/ledjer-plate.png",
-    "Ledjer brand card · wordmark on a warm cream background with wood-brown accents and feature list",
-  ]),
-  toProject([
-    "kodingu",
-    "Kodingu",
-    "Shipped",
-    "In-Browser Coding Lessons",
-    "Most coding courses bury the work behind video or a hosted sandbox. Kodingu makes the browser the classroom: 70 short lessons across HTML, CSS, and JavaScript, each with one idea, a quiz, and a code challenge that runs and checks locally, with no account, backend, or upload.",
-    ["3 courses", "70 lessons", "Live checks", "Works offline"],
-    "\u201CA static site can still teach: the browser\u2019s editor, storage, and service worker carry the whole learning loop without a server.\u201D",
-    "Stack: HTML, CSS, JavaScript (ES modules), Service Worker, localStorage, Playwright, Cloudflare Pages",
-    "https://kodingu.pages.dev",
-    "View Live App",
-    "/kodingu-plate.png",
-    "Kodingu brand card · wordmark on a linen background with terracotta accents and feature list",
-  ]),
+  {
+    slug: "expend",
+    name: "Expend",
+    status: "Early development",
+    subtitle: "A simpler way to track everyday expenses.",
+    problem: "Recording daily spending can feel like a chore when every purchase requires filling out a form.",
+    description: "Expend lets people record expenses with a short line of text or a bank transfer receipt. Users review the extracted details before saving. Records stay in the browser, without an account. Core features work offline after the first successful load.",
+    highlights: [
+      "Quick text entry",
+      "Transfer receipt scanning",
+      "Spending summaries",
+      "CSV backup and restore",
+      "Offline access"
+    ],
+    lesson: "Recording an expense should be quick, but accuracy matters. An editable review step gives users control over what is saved.",
+    tools: "React, TypeScript, Vite, IndexedDB, Dexie, Tesseract.js, custom CSS",
+    link: "https://expend.pages.dev",
+    linkLabel: "Explore Expend",
+    image: "/expend-plate.png",
+    imageAlt: "Expend brand card on a sage-green background",
+    category: "FinanceApplication"
+  },
+  {
+    slug: "invois",
+    name: "Invois",
+    status: "Stable release",
+    subtitle: "Create invoices and receipts with less effort.",
+    problem: "Freelancers and small businesses can spend unnecessary time preparing invoices, entering client details, and tracking payments.",
+    description: "Invois brings billing into one workspace. Users create invoices, reuse client and item details, record payments, and issue matching receipts. Documents can be downloaded as PDFs. The app works offline after its first successful load, without an account.",
+    highlights: [
+      "Invoices and receipts",
+      "PDF export",
+      "Saved clients and items",
+      "Payment status",
+      "Offline access"
+    ],
+    lesson: "A reliable billing tool needs more than a good-looking document. Invoices, payment status, and receipts must remain consistent throughout the process.",
+    tools: "React, TypeScript, Vite, IndexedDB, jsPDF, JSZip",
+    link: "https://invois.pages.dev",
+    linkLabel: "Explore Invois",
+    image: "/invoiz-plate.png",
+    imageAlt: "Invois brand card on a cream background with olive accents",
+    category: "BusinessApplication"
+  },
+  {
+    slug: "ledjer",
+    name: "Ledjer",
+    status: "In development",
+    subtitle: "Bookkeeping made clearer for small businesses.",
+    problem: "Small business owners need to understand their money, stock, and profits without maintaining complicated spreadsheets or entering accounting journals manually.",
+    description: "Ledjer helps Indonesian small businesses record transactions, track inventory, and review financial reports. It creates balanced accounting entries automatically. Quick entries can be queued offline and sent when the connection returns; reports require internet access.",
+    highlights: [
+      "Quick transaction entry",
+      "Inventory tracking",
+      "Cash and bank accounts",
+      "Financial reports",
+      "Transaction history"
+    ],
+    lesson: "Financial software needs clear workflows and reliable records. Accounting rules help keep transactions, stock, and reports consistent.",
+    tools: "React, TypeScript, TanStack Query, Hono, Cloudflare Workers, D1, R2",
+    link: "https://ledjer.id",
+    linkLabel: "Explore the current build",
+    image: "/ledjer-plate.png",
+    imageAlt: "Ledjer brand card on a warm cream background with brown accents",
+    category: "FinanceApplication"
+  },
+  {
+    slug: "kodingu",
+    name: "Kodingu",
+    status: "Available",
+    subtitle: "Learn web development through hands-on practice.",
+    problem: "Learning to code can feel overwhelming when beginners need to install tools, follow long tutorials, and figure out whether their code is correct.",
+    description: "Kodingu teaches HTML, CSS, and JavaScript through short explanations, quizzes, and practical exercises. Learners write, run, and check code directly in the browser. Progress and drafts are saved locally, without an account.",
+    highlights: [
+      "70 lessons",
+      "3 courses",
+      "6 practice challenges",
+      "4 guided projects",
+      "Built-in code editor"
+    ],
+    lesson: "Learning becomes more meaningful when people can apply an idea immediately. Each lesson connects explanation, practice, and feedback.",
+    tools: "HTML, CSS, JavaScript, browser storage, Service Workers",
+    link: "https://kodingu.pages.dev",
+    linkLabel: "Start learning with Kodingu",
+    image: "/kodingu-plate.png",
+    imageAlt: "Kodingu brand card on a linen background with terracotta accents",
+    category: "EducationalApplication"
+  }
 ];

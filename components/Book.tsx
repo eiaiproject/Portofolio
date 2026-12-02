@@ -216,7 +216,12 @@ export default function Book({ sheets, current, flip, ready, reduced, reading, n
     }
   };
   const settled = flip?.from ?? current;
-  const name = sheets[settled]?.id ?? "cover";
+  const chapterName = (id: string) => {
+    if (id === "manifesto") return "About Me";
+    if (id === "colophon") return "Working Together";
+    return id.charAt(0).toUpperCase() + id.slice(1);
+  };
+  const name = chapterName(sheets[settled]?.id ?? "cover");
   const indicator = current === 0 ? "Cover" : String(current).padStart(2, "0") + " / " + String(maxPage).padStart(2, "0");
   const duration = flip?.duration ?? (narrow ? 500 : 600);
   const style = {
@@ -274,7 +279,7 @@ export default function Book({ sheets, current, flip, ready, reduced, reading, n
             disabled={busy || current === 0} aria-label="Previous page">← Prev</button>
           <button type="button" className="book-position" aria-label="Open table of contents" disabled={busy}
             onClick={() => document.getElementById("contents-toggle")?.click()}>
-            <span className="book-current-name">{sheets[current]?.id.replace("manifesto", "About").replace("colophon", "Services & Workflow")}</span>
+            <span className="book-current-name">{chapterName(sheets[current]?.id ?? "cover")}</span>
             <span className="book-indicator">{indicator}</span>
           </button>
           <button type="button" className="btn" onClick={() => onFlip(current + 1)}

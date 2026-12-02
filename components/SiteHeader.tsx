@@ -8,13 +8,13 @@ const chapters = [
   { id: "title", label: "Title" },
   { id: "about", label: "About" },
   ...PROJECTS.map(p => ({ id: p.slug, label: p.name })),
-  { id: "capabilities", label: "Capabilities" },
-  { id: "process", label: "Process" },
+  { id: "capabilities", label: "Services" },
+  { id: "process", label: "How We Work" },
   { id: "contact", label: "Contact" },
 ];
 const links = [
-  { id: "about", label: "About" }, { id: "expend", label: "Work" },
-  { id: "capabilities", label: "Capabilities" }, { id: "process", label: "Process" },
+  { id: "about", label: "About" }, { id: "expend", label: "Projects" },
+  { id: "capabilities", label: "Services" }, { id: "process", label: "How We Work" },
   { id: "contact", label: "Contact" },
 ];
 
@@ -97,7 +97,7 @@ export default function SiteHeader({ active, busy, reading, onToggleReading, onN
           </ul>
           <button type="button" className="reading-mode-toggle" aria-pressed={reading} disabled={busy}
             onClick={() => { onToggleReading(); close(false); }}>
-            {reading ? "Return to book view" : "Read without page turns"}
+            {reading ? "Return to book view" : "Switch to reading mode"}
           </button>
         </div>
       </nav>

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Playfair_Display, Space_Mono } from "next/font/google";
 import "./globals.css";
+import { PROJECTS } from "@/lib/projects";
 
 const SITE_URL = "https://anggieirawan.my.id";
 
@@ -25,7 +26,7 @@ export const metadata: Metadata = {
     template: "%s | Anggie Irawan",
   },
   description:
-    "Anggie Irawan turns rough ideas into simple working web products. Landing pages, internal tools, and offline-first apps for small businesses, founders, and solo makers.",
+    "Anggie Irawan builds practical websites, business tools, and offline-capable web applications. Explore selected projects, design decisions, and the way he works.",
   authors: [{ name: "Anggie Irawan" }],
   creator: "Anggie Irawan",
   metadataBase: new URL(SITE_URL),
@@ -39,7 +40,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Anggie Irawan | AI-Assisted Product Builder",
     description:
-      "From non-IT background to shipping products. Landing pages, prototypes, dashboards, and small web apps.",
+      "Anggie Irawan builds practical websites, business tools, and offline-capable web applications. Explore selected projects, design decisions, and the way he works.",
     url: SITE_URL,
     siteName: "Anggie Irawan · A Monograph",
     locale: "en_US",
@@ -57,7 +58,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Anggie Irawan | AI-Assisted Product Builder",
     description:
-      "From non-IT background to shipping products. Landing pages, prototypes, dashboards, and small web apps.",
+      "Anggie Irawan builds practical websites, business tools, and offline-capable web applications. Explore selected projects, design decisions, and the way he works.",
     images: ["/og-image.png"],
   },
   robots: {
@@ -88,9 +89,14 @@ export default function RootLayout({
       <body>
         <noscript>
           <p className="noscript-note">
-            This monograph turns its pages with JavaScript. With it off,
-            reach every project directly: expend.pages.dev, invois.pages.dev,
-            ledjer.id, kodingu.pages.dev.
+            The interactive portfolio requires JavaScript. You can still visit
+            the projects directly:{" "}
+            {PROJECTS.map((project, index) => (
+              <span key={project.slug}>
+                {index > 0 && " · "}
+                <a href={project.link}>{project.name}</a>
+              </span>
+            ))}.
           </p>
         </noscript>
         <main id="main-content" tabIndex={-1}>
@@ -111,49 +117,22 @@ export default function RootLayout({
               url: SITE_URL,
               jobTitle: "AI-Assisted Product Builder",
               description:
-                "Anggie Irawan turns rough ideas into simple working web products. Landing pages, internal tools, and offline-first apps for small businesses, founders, and solo makers.",
+                "Anggie Irawan builds practical websites, business tools, and offline-capable web applications. Explore selected projects, design decisions, and the way he works.",
               knowsAbout: ["Web Development", "React", "TypeScript", "Progressive Web Apps", "Offline-First Architecture"],
               mainEntity: {
                 "@type": "ItemList",
                 name: "Portfolio Projects",
-                itemListElement: [
-                  {
+                itemListElement: PROJECTS.map((project, index) => ({
+                  "@type": "ListItem",
+                  position: index + 1,
+                  item: {
                     "@type": "SoftwareApplication",
-                    position: 1,
-                    name: "Expend",
-                    description: "Chat-First Offline Expense Tracker",
-                    applicationCategory: "FinanceApplication",
-                    url: "https://expend.pages.dev",
-                    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+                    name: project.name,
+                    description: project.description,
+                    applicationCategory: project.category,
+                    url: project.link,
                   },
-                  {
-                    "@type": "SoftwareApplication",
-                    position: 2,
-                    name: "Invois",
-                    description: "Offline-First Invoice & Receipt Maker",
-                    applicationCategory: "BusinessApplication",
-                    url: "https://invois.pages.dev",
-                    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-                  },
-                  {
-                    "@type": "SoftwareApplication",
-                    position: 3,
-                    name: "Ledjer",
-                    description: "Double-Entry Bookkeeping for UMKM",
-                    applicationCategory: "FinanceApplication",
-                    url: "https://ledjer.id",
-                    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-                  },
-                  {
-                    "@type": "SoftwareApplication",
-                    position: 4,
-                    name: "Kodingu",
-                    description: "In-Browser Coding Lessons · static learning site",
-                    applicationCategory: "EducationalApplication",
-                    url: "https://kodingu.pages.dev",
-                    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-                  },
-                ],
+                })),
               },
             }),
           }}

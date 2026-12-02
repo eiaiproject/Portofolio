@@ -85,7 +85,7 @@ async function openMobileMenu(page: Page): Promise<void> {
 async function navTo(page: Page, label: string): Promise<void> {
   await openMobileMenu(page);
   const mobile = await page.evaluate(() => innerWidth < 1024);
-  const link = page.getByRole("link", { name: mobile && label === "Work" ? "Expend" : label, exact: true }).first();
+  const link = page.getByRole("link", { name: mobile && label === "Projects" ? "Expend" : label, exact: true }).first();
   await link.waitFor({ state: "visible", timeout: 5_000 });
   const indicator = page.locator(".book-indicator");
   const previous = (await indicator.textContent()) ?? "";
@@ -133,32 +133,32 @@ function visualPages(viewport: "desktop" | "mobile"): void {
     });
 
     test("work (first project spread)", async ({ page }) => {
-      await navToAndScreenshot(page, "Work", `${viewport}-work.png`);
+      await navToAndScreenshot(page, "Projects", `${viewport}-work.png`);
     });
 
     // Desktop renders each project as its own spread; mobile collapses to
     // a single scrollable page, so only the shared pages are captured.
     if (viewport === "desktop") {
       test("expend", async ({ page }) => {
-        await navToAndScreenshot(page, "Work", "desktop-expend.png");
+        await navToAndScreenshot(page, "Projects", "desktop-expend.png");
       });
 
       test("invois", async ({ page }) => {
         // Work spread is project 1 (Expend). Next → Invois.
-        await navTo(page, "Work");
+        await navTo(page, "Projects");
         await clickNextAndWait(page);
         await expect(page).toHaveScreenshot("desktop-invois.png");
       });
 
       test("ledjer", async ({ page }) => {
-        await navTo(page, "Work");
+        await navTo(page, "Projects");
         await clickNextAndWait(page);
         await clickNextAndWait(page);
         await expect(page).toHaveScreenshot("desktop-ledjer.png");
       });
 
       test("kodingu", async ({ page }) => {
-        await navTo(page, "Work");
+        await navTo(page, "Projects");
         for (let i = 0; i < 3; i++) {
           await clickNextAndWait(page);
         }
@@ -168,13 +168,13 @@ function visualPages(viewport: "desktop" | "mobile"): void {
       test("capabilities (left of final spread)", async ({ page }) => {
         await navToAndScreenshot(
           page,
-          "Capabilities",
+          "Services",
           "desktop-capabilities.png"
         );
       });
 
       test("process (same spread as capabilities)", async ({ page }) => {
-        await navToAndScreenshot(page, "Process", "desktop-process.png");
+        await navToAndScreenshot(page, "How We Work", "desktop-process.png");
       });
     }
 
