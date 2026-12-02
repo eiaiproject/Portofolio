@@ -155,6 +155,7 @@ export default function Home() {
     setTarget(initial);
     setIsMobile(viewport.matches);
     setReduced(motion.matches);
+    if (initial === "capabilities" || initial === "process") focusTarget(initial);
     const raf = requestAnimationFrame(() => setReady(true));
 
     const settle = () => {
@@ -199,7 +200,7 @@ export default function Home() {
     if (!heading) return;
     const scroll = heading.closest<HTMLElement>(".page-content");
     if (scroll && (next === "capabilities" || next === "process")) {
-      heading.scrollIntoView({ block: "start", behavior: "instant" });
+      scroll.scrollTop += heading.getBoundingClientRect().top - scroll.getBoundingClientRect().top - 16;
     }
     heading.focus({ preventScroll: true });
   }, [focusRequest, flip]);
@@ -222,8 +223,7 @@ export default function Home() {
       focusTarget(next);
       return true;
     }
-    const mode = direct && Math.abs(to - from) > 1 ? "jump"
-      : Math.abs(to - from) > 1 ? "jump" : "turn";
+    const mode = direct || Math.abs(to - from) > 1 ? "jump" : "turn";
     const active: BookTransition = {
       id: ++serial.current, from, to, target: next, mode,
       duration: durationFor(from, to, isMobile, mode),

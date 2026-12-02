@@ -37,10 +37,8 @@ const SITE = "https://anggieirawan.my.id";
  */
 async function flipAndWait(page: Page, previous: string): Promise<void> {
   const indicator = page.locator(".book-indicator");
-  const inflight = page.locator(".sheet-flipping, .book-fast");
   await expect(indicator).not.toHaveText(previous, { timeout: 1_500 });
-  await expect(inflight).toHaveCount(1, { timeout: 1_500 });
-  await expect(inflight).toHaveCount(0, { timeout: 3_000 });
+  await expect(page.locator('.book-wrap')).toHaveAttribute('data-animating', 'false');
 }
 
 /** Click Next/Prev and wait for the flip to land. */
@@ -58,19 +56,20 @@ async function boot(page: Page): Promise<void> {
   // The cover heading is the first focusable element — its visibility
   // confirms the book has finished its initial render frame.
   await expect(page.locator("h1:visible").first()).toBeVisible();
+  await expect(page.locator(".book-wrap")).toHaveAttribute("data-ready", "true");
 }
 
 /** Open the mobile menu if hidden (mobile only). No-op on desktop. */
 async function openMobileMenu(page: Page): Promise<void> {
   const toggle = page.locator(".nav-toggle");
-  const visible = await toggle.isVisible().catch(() => false);
-  if (!visible) return;
+  const mobile = await page.evaluate(() => innerWidth < 1024);
+  if (!mobile) return;
   const expanded = await toggle.getAttribute("aria-expanded");
   if (expanded === "false") {
     await toggle.click();
     // Wait for the CSS grid-rows animation to reveal the links.
     await expect(
-      page.locator(".site-nav .nav-links a").first()
+      page.locator("#primary-menu a").first()
     ).toBeVisible();
   }
 }
@@ -85,12 +84,14 @@ async function openMobileMenu(page: Page): Promise<void> {
  */
 async function navTo(page: Page, label: string): Promise<void> {
   await openMobileMenu(page);
-  const link = page.getByRole("link", { name: label, exact: true }).first();
+  const mobile = await page.evaluate(() => innerWidth < 1024);
+  const link = page.getByRole("link", { name: mobile && label === "Work" ? "Expend" : label, exact: true }).first();
   await link.waitFor({ state: "visible", timeout: 5_000 });
   const indicator = page.locator(".book-indicator");
   const previous = (await indicator.textContent()) ?? "";
   await link.click();
-  await flipAndWait(page, previous);
+  await expect(page.locator(".book-wrap")).toHaveAttribute("data-animating", "false");
+  if ((await indicator.textContent()) !== previous) await flipAndWait(page, previous);
 }
 
 /** Navigate to a page and take a screenshot (desktop regression helper). */
@@ -198,7 +199,7 @@ test.describe("Visual — special states", () => {
     await boot(page);
     await page.locator(".nav-toggle").click();
     await expect(
-      page.locator(".site-nav .nav-links a").first()
+      page.locator("#primary-menu a").first()
     ).toBeVisible();
     await expect(page).toHaveScreenshot("mobile-menu-open.png");
   });

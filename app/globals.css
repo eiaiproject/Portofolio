@@ -2172,3 +2172,24 @@ button:focus:not(:focus-visible) {
 @media print {
   .cover-open-button, .copy-email, .contact-feedback { display: none; }
 }
+
+@media screen {
+  .site-nav .contents-toggle { display: inline-flex; }
+  .book-wrap[data-animating="false"], .book-wrap[data-animating="false"] .sheet { transition: none; }
+  .book-wrap[data-animating="false"] .sheet-dragging { transition: none; }
+  .book-wrap[data-animating="true"] .sheet:not(.sheet-flipping) { transition: none; }
+  .book-wrap[data-animating="true"].book-fast .sheet { transition: none; }
+  .book-wrap[data-animating="true"].book-fast { transition: none; }
+  .contents-panel a:focus-visible { outline-offset: -2px; }
+  .contents-toggle:focus-visible, .book-position:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .book-page:focus { outline: none; }
+  .book-page-title:focus-visible, .book-block-title:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+}
+@media screen and (max-width: 1023px) {
+  .sheet-dragging .sheet-back { visibility: visible; }
+  .site-nav .contents-toggle { margin-left: auto; }
+}
+@media print {
+  .book-wrap, .book-scene { width: 100%; height: auto; }
+  .sheet-back:has(.book-colophon):not(:has(#services-heading)) { display: none; }
+}

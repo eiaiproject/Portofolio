@@ -36,7 +36,7 @@ const interactive = (el: EventTarget | null) =>
 
 type Drag = {
   pointer: number; x: number; y: number; at: number;
-  index?: number; el?: HTMLElement; angle?: number; direction?: number;
+  index?: number; el?: HTMLElement; angle?: number; direction?: number; originalZ?: string;
 };
 
 export default function Book({ sheets, current, flip, ready, reduced, narrow, onFlip, onFlipComplete }: BookProps) {
@@ -97,11 +97,11 @@ export default function Book({ sheets, current, flip, ready, reduced, narrow, on
     }
   }, [current]);
 
-  const clearDrag = () => {
+  const clearDrag = (committed = false) => {
     const active = drag.current;
     if (active?.el) {
       active.el.style.removeProperty("transform");
-      active.el.style.removeProperty("z-index");
+      active.el.style.zIndex = committed ? String(100 + (active.index ?? 0)) : (active.originalZ ?? "");
       active.el.classList.remove("sheet-dragging");
     }
     drag.current = null;
@@ -109,7 +109,7 @@ export default function Book({ sheets, current, flip, ready, reduced, narrow, on
 
   useEffect(() => {
     return () => clearDrag();
-  }, [narrow, reduced, current]);
+  }, [narrow, reduced]);
 
   const pointerDown = (e: PointerEvent<HTMLDivElement>) => {
     suppressClick.current = false;
@@ -131,7 +131,7 @@ export default function Book({ sheets, current, flip, ready, reduced, narrow, on
       if (current + direction < 0 || current + direction > maxPage) return;
       const el = sheetEls.current.get(index);
       if (!el) return;
-      d.el = el; d.index = index; d.direction = direction;
+      d.el = el; d.index = index; d.direction = direction; d.originalZ = el.style.zIndex;
       el.classList.add("sheet-dragging");
       el.style.zIndex = "120";
       e.currentTarget.setPointerCapture(e.pointerId);
@@ -148,19 +148,20 @@ export default function Book({ sheets, current, flip, ready, reduced, narrow, on
     const dx = e.clientX - d.x, dy = e.clientY - d.y;
     const swipe = e.pointerType === "touch" && narrow && Math.abs(dx) >= 48 &&
       Math.abs(dx) >= Math.abs(dy) * 1.4;
+    let committed = false;
     if (swipe) {
       suppressClick.current = true;
       suppressUntil.current = performance.now() + 350;
       const direction = d.direction ?? (dx < 0 ? 1 : -1);
       const commit = Math.abs(dx) >= (wrap.current?.clientWidth ?? 300) * .28 ||
         Math.abs(dx) / Math.max(1, performance.now() - d.at) > .35;
-      if (commit && current + direction >= 0 && current + direction <= maxPage) {
+      if (commit && (dx < 0 ? 1 : -1) === direction && current + direction >= 0 && current + direction <= maxPage) {
         // Commit the target while the dragged transform is still present;
         // removing the inline transform then transitions from finger position.
-        flushSync(() => { onFlip(current + direction); });
+        flushSync(() => { committed = onFlip(current + direction); });
       }
     }
-    clearDrag();
+    clearDrag(committed);
   };
 
   const handleClick = (i: number) => (e: MouseEvent<HTMLDivElement>) => {
@@ -186,7 +187,7 @@ export default function Book({ sheets, current, flip, ready, reduced, narrow, on
   // intercept the header, a form control or modified browser shortcuts.
   useEffect(() => {
     const listener = (e: globalThis.KeyboardEvent) => {
-      if (e.target !== document.body || busy || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.target !== document.body || document.querySelector('.site-nav[data-open="true"]') || busy || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
         e.preventDefault();
         onFlip(current + (e.key === "ArrowRight" ? 1 : -1));
@@ -217,14 +218,14 @@ export default function Book({ sheets, current, flip, ready, reduced, narrow, on
         {settled === 0 ? "Cover" : "Page " + settled + " of " + maxPage + ": " + name}
       </p>
       <div className="book-3d">
-        <div ref={wrap} style={style} data-ready={ready} data-motion={reduced ? "reduced" : "normal"}
+        <div ref={wrap} style={style} data-ready={ready} data-animating={busy} data-motion={reduced ? "reduced" : "normal"}
           className={"book-wrap" + (current > 0 ? " book-open" : "") +
             (flip?.mode === "jump" ? " book-fast" : "")}
           onAnimationEnd={e => {
             if (flip?.mode === "jump" && e.target === e.currentTarget && e.animationName === "book-fast-fade") onFlipComplete(flip.id);
           }}>
           <div className="book-scene" onPointerDown={pointerDown} onPointerMove={pointerMove}
-            onPointerUp={pointerEnd} onPointerCancel={clearDrag} onLostPointerCapture={clearDrag}>
+            onPointerUp={pointerEnd} onPointerCancel={() => clearDrag()} onLostPointerCapture={() => clearDrag()}>
             <div className="book">
               <div className="book-base" aria-hidden="true" />
               {sheets.map((sheet, i) => {

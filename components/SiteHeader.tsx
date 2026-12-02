@@ -65,7 +65,10 @@ export default function SiteHeader({ active, busy, onNavigate }: Readonly<{
 
   return (
     <header className="site-header">
-      <a href="#book-main" className="skip-link">Skip to main content</a>
+      <a href="#book-main" className="skip-link" onClick={e => {
+        e.preventDefault();
+        document.getElementById("book-main")?.focus({ preventScroll: true });
+      }}>Skip to main content</a>
       <nav className="site-nav" aria-label="Primary navigation" data-open={open}>
         <a href="#cover" className="nav-brand" onClick={go("cover")}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
